@@ -60,6 +60,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -102,6 +103,7 @@ jobs:
           mkdir -p .ci-artifacts
           tar -C blog-frontend/dist -czf .ci-artifacts/frontend.tar.gz .
           printf '%s\n' "$GITHUB_SHA" > .ci-artifacts/commit
+          git bundle create .ci-artifacts/repo.bundle HEAD
 
       - name: Upload frontend release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -112,7 +114,7 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ vars.SERVER_PORT || '22' }}
           fingerprint: ${{ secrets.SERVER_SSH_FINGERPRINT }}
-          source: .ci-artifacts/frontend.tar.gz,.ci-artifacts/commit
+          source: .ci-artifacts/frontend.tar.gz,.ci-artifacts/commit,.ci-artifacts/repo.bundle
           target: /tmp/pai-blog-${{ github.run_id }}-${{ github.run_attempt }}
           strip_components: 1
 
@@ -139,18 +141,22 @@ jobs:
             exec 9>/tmp/auto_git_pull_pai_blog.lock
             flock -w 900 9
             test "$(git branch --show-current)" = main
-            # GitHub's TLS termination occasionally drops HTTP/2 ref
-            # negotiations from this host. Retry over HTTP/1.1 instead of
-            # failing the whole release on a transient network error.
+            # Prefer importing the SCP-uploaded Git bundle so server deployments
+            # succeed even when github.com:443 times out from mainland China.
             fetched=0
-            for attempt in 1 2 3 4 5; do
-              if git -c http.version=HTTP/1.1 fetch origin main; then
-                fetched=1
-                break
-              fi
-              echo "git fetch failed (attempt $attempt); retrying in 5s" >&2
-              sleep 5
-            done
+            if [ -f "$DEPLOY_BUNDLE/repo.bundle" ] && git fetch "$DEPLOY_BUNDLE/repo.bundle" HEAD:refs/remotes/origin/main; then
+              fetched=1
+            fi
+            if [ "$fetched" != 1 ]; then
+              for attempt in 1 2 3 4 5; do
+                if git -c http.version=HTTP/1.1 fetch origin main; then
+                  fetched=1
+                  break
+                fi
+                echo "git fetch failed (attempt $attempt); retrying in 5s" >&2
+                sleep 5
+              done
+            fi
             test "$fetched" = 1 || { echo 'git fetch failed after retries' >&2; exit 1; }
             if [ "$(git rev-parse origin/main)" != "$DEPLOY_COMMIT" ]; then
               echo 'A newer main commit is available; skipping this outdated release.'
