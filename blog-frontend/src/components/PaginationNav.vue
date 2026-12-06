@@ -21,9 +21,30 @@ function goto(page) {
 </script>
 
 <template>
-  <nav v-if="totalPages > 1" class="pager">
-    <button @click="goto(current - 1)">上一页</button>
-    <span>第 {{ current }} / {{ totalPages }} 页</span>
-    <button @click="goto(current + 1)">下一页</button>
+  <nav v-if="totalPages > 1" class="pager" aria-label="文章分页导航">
+    <button
+      type="button"
+      :disabled="current <= 1"
+      @click="goto(current - 1)"
+    >
+      ← 上一页
+    </button>
+    <span class="pager__indicator">
+      第 <strong>{{ current }}</strong> / {{ totalPages }} 页
+    </span>
+    <button
+      type="button"
+      :disabled="current >= totalPages"
+      @click="goto(current + 1)"
+    >
+      下一页 →
+    </button>
   </nav>
 </template>
+
+<style scoped>
+.pager__indicator strong {
+  color: var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+}
+</style>
