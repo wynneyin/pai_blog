@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import api from "../api/client";
 import KnowledgeGraph from "../components/KnowledgeGraph.vue";
 import BookmarkSidebar from "../components/BookmarkSidebar.vue";
+import { sanitizeHtmlDocument } from "../utils/sanitizeHtml";
 
 const route = useRoute();
 const router = useRouter();
@@ -50,8 +51,7 @@ function buildTocAndContent(html) {
     return { content: "", toc: [] };
   }
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
+  const doc = sanitizeHtmlDocument(html);
   const headings = Array.from(doc.querySelectorAll("h2, h3, h4"));
   const idCount = new Map();
   const toc = [];

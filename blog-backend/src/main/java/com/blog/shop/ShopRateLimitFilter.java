@@ -131,7 +131,9 @@ public class ShopRateLimitFilter extends OncePerRequestFilter {
         if (read && "/api/shop/catalog".equals(path)) {
             return CATALOG;
         }
-        if (path.equals("/api/admin/shop") || path.startsWith("/api/admin/shop/")) {
+        if (path.equals("/api/admin/shop") || path.startsWith("/api/admin/shop/")
+                || path.equals("/api/admin/relay") || path.startsWith("/api/admin/relay/")
+                || "/api/admin/cache/refresh".equals(path)) {
             return ADMIN;
         }
         return null;

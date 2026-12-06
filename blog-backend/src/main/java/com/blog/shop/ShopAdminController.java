@@ -1,6 +1,7 @@
 package com.blog.shop;
 
 import com.blog.dto.ApiResponse;
+import com.blog.security.AdminTokenVerifier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -44,8 +45,9 @@ public class ShopAdminController {
     }
 
     private void verifyAdminToken(String token) {
-        if (adminToken != null && !adminToken.isBlank() && !adminToken.equals(token)) {
-            throw new ShopException(HttpStatus.UNAUTHORIZED, "Invalid admin token");
+        AdminTokenVerifier.CheckResult check = AdminTokenVerifier.check(adminToken, token);
+        if (!check.ok()) {
+            throw new ShopException(check.status(), check.message());
         }
     }
 }

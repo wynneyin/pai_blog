@@ -117,7 +117,7 @@ public class RelayService {
      * sets RELAY_ALLOW_SELF_TOPUP=false and lets an administrator mark the
      * pending order paid after checking the real payment.
      */
-    @Value("${blog.relay.allow-self-topup:true}")
+    @Value("${blog.relay.allow-self-topup:false}")
     private boolean allowSelfTopup = true;
 
     public RelayService(
@@ -308,6 +308,9 @@ public class RelayService {
                     && verifyPassword(password, user.getPasswordSalt(), user.getPasswordHash());
             if (!valid) {
                 throw RelayException.unauthorized("邮箱或密码错误");
+            }
+            if (user.isDisabled()) {
+                throw RelayException.forbidden("账号已被禁用");
             }
 
             String token = SESSION_TOKEN_PREFIX + randomHex(SESSION_TOKEN_BYTES);
@@ -520,6 +523,9 @@ public class RelayService {
         if (user == null) {
             throw RelayException.unauthorized("登录已失效，请重新登录");
         }
+        if (user.isDisabled()) {
+            throw RelayException.forbidden("账号已被禁用");
+        }
         return user;
     }
 
@@ -673,6 +679,10 @@ public class RelayService {
                 if (key != null
                         && hash.equals(key.getKeyHash())
                         && key.getRevokedAt() == null) {
+                    RelayUser owner = findUserById(store, key.getUserId());
+                    if (owner == null || owner.isDisabled()) {
+                        return null;
+                    }
                     return key;
                 }
             }

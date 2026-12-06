@@ -10,6 +10,7 @@ const {
 } = require('./relay');
 const { clientIp } = require('./client-ip');
 const mail = require('./mail');
+const { adminAuthMiddleware } = require('./security');
 
 const ORDER_STATUSES = ['pending', 'paid', 'delivered', 'cancelled'];
 // Every order except a cancelled one consumes stock: pending/paid reserve it,
@@ -369,7 +370,7 @@ shopRouter.get(
     const catalog = readCatalog();
     res.json(ok({
       ...withAvailability(catalog, readOrders()),
-      allowSelfPay: process.env.SHOP_ALLOW_SELF_PAY !== 'false'
+      allowSelfPay: process.env.SHOP_ALLOW_SELF_PAY === 'true'
     }));
   })
 );
@@ -478,7 +479,7 @@ shopRouter.post(
   '/orders/:orderNo/pay',
   rateLimit('pay'),
   handle((req, res) => {
-    if (process.env.SHOP_ALLOW_SELF_PAY === 'false') {
+    if (process.env.SHOP_ALLOW_SELF_PAY !== 'true') {
       throw httpError(403, '请支付后联系管理员确认到账');
     }
     const body = bodyOf(req);
@@ -514,13 +515,7 @@ shopRouter.post(
   })
 );
 
-function adminOnly(req, res, next) {
-  const token = process.env.BLOG_ADMIN_TOKEN || '';
-  if (token && req.get('x-admin-token') !== token) {
-    return res.status(401).json(fail(401, 'Invalid admin token'));
-  }
-  next();
-}
+const adminOnly = adminAuthMiddleware;
 
 function createdAtMs(order) {
   const value = order ? Date.parse(order.createdAt) : NaN;

@@ -1,5 +1,6 @@
 const matter = require('gray-matter');
 const { marked } = require('marked');
+const { sanitizeRenderedHtml } = require('./security');
 
 const SUMMARY_LENGTH = 180;
 
@@ -32,7 +33,7 @@ function parseDate(value) {
 }
 
 function renderMarkdown(md) {
-  return marked.parse(md);
+  return sanitizeRenderedHtml(marked.parse(md));
 }
 
 function generateSlug(title) {

@@ -3,13 +3,23 @@ const cors = require('cors');
 const articles = require('./articles');
 const { relayRouter, relayAdminRouter, relayProxyRouter } = require('./relay');
 const { shopRouter, adminRouter: shopAdminRouter } = require('./shop');
+const {
+  adminAuthMiddleware,
+  createIpRateLimiter,
+  securityHeadersMiddleware
+} = require('./security');
 
 const app = express();
+app.disable('x-powered-by');
+app.use(securityHeadersMiddleware);
+
 const PORT = process.env.PORT || 8080;
-const ADMIN_TOKEN = process.env.BLOG_ADMIN_TOKEN || '';
 const CORS_ORIGINS = (process.env.BLOG_CORS_ALLOWED_ORIGINS || 'http://localhost:5173')
   .split(',')
   .map(s => s.trim());
+
+const articleReadLimiter = createIpRateLimiter('articles', 180);
+const adminCacheLimiter = createIpRateLimiter('admin-cache', 30);
 
 app.use(cors({ origin: CORS_ORIGINS }));
 // Keep the raw request bytes so /v1/chat/completions can forward the body
@@ -18,6 +28,7 @@ app.use(cors({ origin: CORS_ORIGINS }));
 // images past body-parser's 100kb default, and the body is forwarded verbatim.
 // 25mb still keeps per-request memory bounded.
 const PROXY_JSON_LIMIT = '25mb';
+const DEFAULT_JSON_LIMIT = '256kb';
 
 app.use(
   '/v1',
@@ -30,6 +41,7 @@ app.use(
 );
 app.use(
   express.json({
+    limit: DEFAULT_JSON_LIMIT,
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     }
@@ -50,7 +62,7 @@ app.use('/api/relay', relayRouter);
 app.use('/api/admin/relay', relayAdminRouter);
 app.use('/v1', relayProxyRouter);
 
-app.get('/api/articles', (req, res) => {
+app.get('/api/articles', articleReadLimiter, (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const pageSize = parseInt(req.query.pageSize) || 10;
   const { category, tag, keyword } = req.query;
@@ -72,7 +84,7 @@ app.get('/api/articles', (req, res) => {
   }
 });
 
-app.get('/api/articles/:slug', (req, res) => {
+app.get('/api/articles/:slug', articleReadLimiter, (req, res) => {
   try {
     res.json(ok(articles.getArticleBySlug(req.params.slug)));
   } catch (e) {
@@ -88,10 +100,7 @@ app.get('/api/tags', (_req, res) => {
   res.json(ok(articles.getTags()));
 });
 
-app.post('/api/admin/cache/refresh', (req, res) => {
-  if (ADMIN_TOKEN && req.headers['x-admin-token'] !== ADMIN_TOKEN) {
-    return res.status(401).json(fail(401, 'Invalid admin token'));
-  }
+app.post('/api/admin/cache/refresh', adminCacheLimiter, adminAuthMiddleware, (_req, res) => {
   articles.clearCache();
   res.json(ok('cache refreshed'));
 });

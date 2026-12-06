@@ -7,6 +7,7 @@ const https = require('https');
 const { StringDecoder } = require('string_decoder');
 const { clientIp } = require('./client-ip');
 const mail = require('./mail');
+const { adminAuthMiddleware, createIpRateLimiter } = require('./security');
 
 // Relay store layout and business rules follow shop/relay-API.md. Every value
 // that leaves this module goes through one of the public mappers below so
@@ -50,9 +51,12 @@ const CREATE_RATE_WINDOW_MS = 60 * 1000;
 const TOPUP_CREATE_RATE_MAX = 20;
 const KEY_CREATE_RATE_MAX = 10;
 const UPSTREAM_TIMEOUT_MS = 120 * 1000;
-// Production relies on an administrator confirming the transfer; the
-// self-service "I have paid" confirmation is only for local demonstrations.
-const ALLOW_SELF_TOPUP = process.env.RELAY_ALLOW_SELF_TOPUP !== 'false';
+const MAX_CONCURRENT_CHAT_PER_USER = 5;
+// Fail-closed by default: self-service "I have paid" confirmation is disabled
+// unless RELAY_ALLOW_SELF_TOPUP is explicitly set to 'true' for local demos/tests.
+function isSelfTopupAllowed() {
+  return process.env.RELAY_ALLOW_SELF_TOPUP === 'true';
+}
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_MAX_LENGTH = 120;
 const KEY_NAME_MAX_LENGTH = 40;
@@ -448,6 +452,12 @@ function activeSessionUser(store, token) {
   return { session, user };
 }
 
+function ensureActiveUser(found) {
+  if (!found) throw httpError(401, '登录已失效，请重新登录');
+  if (found.user.disabled === true) throw httpError(403, '账号已被禁用');
+  return found;
+}
+
 // ---------------------------------------------------------------------------
 // Password reset
 // ---------------------------------------------------------------------------
@@ -688,8 +698,24 @@ function relayKeyAuth(req) {
   const key = store.keys.find((item) => item && item.keyHash === tokenHash && !item.revokedAt);
   if (!key) return null;
   const user = findUser(store, key.userId);
-  if (!user) return null;
+  if (!user || user.disabled === true) return null;
   return { store, key, user };
+}
+
+const inFlightChatByUser = new Map();
+
+function acquireInFlightChat(userId) {
+  const current = inFlightChatByUser.get(userId) || 0;
+  if (current >= MAX_CONCURRENT_CHAT_PER_USER) return null;
+  inFlightChatByUser.set(userId, current + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const next = (inFlightChatByUser.get(userId) || 1) - 1;
+    if (next <= 0) inFlightChatByUser.delete(userId);
+    else inFlightChatByUser.set(userId, next);
+  };
 }
 
 function upstreamBaseUrl() {
@@ -967,20 +993,14 @@ function routerErrorHandler(err, _req, res, next) {
   res.status(status).json(fail(status, message));
 }
 
-function adminOnly(req, res, next) {
-  const token = process.env.BLOG_ADMIN_TOKEN || '';
-  if (token && req.get('x-admin-token') !== token) {
-    return res.status(401).json(fail(401, 'Invalid admin token'));
-  }
-  return next();
-}
+const relayAdminRateLimit = createIpRateLimiter('relay-admin', 60);
+const adminOnly = [relayAdminRateLimit, adminAuthMiddleware];
 
-function requireUser(req, res, next) {
+function requireUser(req, _res, next) {
   const token = bearerToken(req);
   if (!token) throw httpError(401, '登录已失效，请重新登录');
   const store = readStore();
-  const found = activeSessionUser(store, token);
-  if (!found) throw httpError(401, '登录已失效，请重新登录');
+  const found = ensureActiveUser(activeSessionUser(store, token));
   req.relayUserId = found.user.id;
   req.relayTokenHash = found.session.tokenHash;
   return next();
@@ -1060,6 +1080,9 @@ relayRouter.post(
       if (!user || !password || !verifyPassword(password, user.passwordSalt, user.passwordHash)) {
         throw httpError(401, '邮箱或密码错误');
       }
+      if (user.disabled === true) {
+        throw httpError(403, '账号已被禁用');
+      }
       const token = createSessionRecord(store, user.id);
       writeStore(store);
       return { token, user };
@@ -1115,8 +1138,7 @@ relayRouter.post(
 relayRouter.get(
   '/me',
   handle((req, res) => {
-    const found = activeSessionUser(readStore(), bearerToken(req));
-    if (!found) throw httpError(401, '登录已失效，请重新登录');
+    const found = ensureActiveUser(activeSessionUser(readStore(), bearerToken(req)));
     res.json(ok({ user: publicUser(found.user) }));
   })
 );
@@ -1276,7 +1298,7 @@ relayRouter.post(
   '/topups/:orderNo/pay',
   requireUser,
   handle(async (req, res) => {
-    if (!ALLOW_SELF_TOPUP) {
+    if (!isSelfTopupAllowed()) {
       throw httpError(403, '请支付后联系管理员确认到账');
     }
     const body = bodyOf(req);
@@ -1473,6 +1495,19 @@ relayProxyRouter.post(
       ? req.rawBody.toString('utf8')
       : JSON.stringify(req.body && typeof req.body === 'object' ? req.body : {});
 
+    const releaseSlot = acquireInFlightChat(user.id);
+    if (!releaseSlot) {
+      return sendOpenAIError(
+        res,
+        429,
+        '当前账户并发请求过多，请稍后重试',
+        'rate_limit_error',
+        'rate_limit_exceeded'
+      );
+    }
+    res.once('close', releaseSlot);
+    res.once('finish', releaseSlot);
+
     return forwardChatCompletion({
       base,
       bodyText,
@@ -1530,7 +1565,8 @@ function relayUserExists(email) {
 
 function relayUserIdForAuthorization(authorization) {
   const found = activeSessionUser(readStore(), bearerToken(authorization));
-  return found ? found.user.id : null;
+  if (!found || found.user.disabled === true) return null;
+  return found.user.id;
 }
 
 function shopCreditCents(planId, quantity) {

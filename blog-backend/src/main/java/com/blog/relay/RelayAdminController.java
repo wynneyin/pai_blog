@@ -1,6 +1,7 @@
 package com.blog.relay;
 
 import com.blog.dto.ApiResponse;
+import com.blog.security.AdminTokenVerifier;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -65,8 +66,9 @@ public class RelayAdminController {
     }
 
     private void verifyAdminToken(String token) {
-        if (adminToken != null && !adminToken.isBlank() && !adminToken.equals(token)) {
-            throw new RelayException(HttpStatus.UNAUTHORIZED, "Invalid admin token");
+        AdminTokenVerifier.CheckResult check = AdminTokenVerifier.check(adminToken, token);
+        if (!check.ok()) {
+            throw new RelayException(check.status(), check.message());
         }
     }
 }

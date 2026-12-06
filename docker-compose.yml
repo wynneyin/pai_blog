@@ -25,11 +25,11 @@ services:
       MAIL_SSL: ${MAIL_SSL:-false}
       SITE_BASE_URL: ${SITE_BASE_URL:-https://wynneyin.site}
     volumes:
-      - ./articles:/app/articles
+      - ./articles:/app/articles:ro
       - ./shop:/app/shop:ro
       - ./data:/app/data
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     restart: always
 
   frontend:

@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * OpenAI compatible proxy. Unlike the rest of the relay API these endpoints
@@ -41,13 +43,16 @@ public class RelayProxyController {
     private static final String INVALID_JSON_MESSAGE = "请求体不是合法 JSON";
     private static final String MODEL_NOT_FOUND_MESSAGE = "模型不存在";
     private static final String UPSTREAM_ERROR_MESSAGE = "上游请求失败";
+    private static final String CONCURRENT_LIMIT_MESSAGE = "当前账户并发请求过多，请稍后重试";
     private static final String COST_HEADER = "X-Relay-Cost-Cents";
+    private static final int MAX_CONCURRENT_CHAT_PER_USER = 5;
 
     private final RelayService relayService;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
     private final String upstreamBaseUrl;
     private final String upstreamKey;
+    private final ConcurrentHashMap<String, AtomicInteger> inFlightByUser = new ConcurrentHashMap<>();
 
     public RelayProxyController(
             RelayService relayService,
@@ -183,11 +188,41 @@ public class RelayProxyController {
             return;
         }
 
-        if (stream) {
-            proxyStreaming(upstreamRequest, response, key, model, modelName);
-        } else {
-            proxyBuffered(upstreamRequest, response, key, model, modelName);
+        if (!tryAcquireSlot(user.getId())) {
+            writeOpenAiError(response, 429, CONCURRENT_LIMIT_MESSAGE,
+                    "rate_limit_error", "rate_limit_exceeded");
+            return;
         }
+
+        try {
+            if (stream) {
+                proxyStreaming(upstreamRequest, response, key, model, modelName);
+            } else {
+                proxyBuffered(upstreamRequest, response, key, model, modelName);
+            }
+        } finally {
+            releaseSlot(user.getId());
+        }
+    }
+
+    private boolean tryAcquireSlot(String userId) {
+        AtomicInteger counter = inFlightByUser.computeIfAbsent(userId, k -> new AtomicInteger(0));
+        for (;;) {
+            int current = counter.get();
+            if (current >= MAX_CONCURRENT_CHAT_PER_USER) {
+                return false;
+            }
+            if (counter.compareAndSet(current, current + 1)) {
+                return true;
+            }
+        }
+    }
+
+    private void releaseSlot(String userId) {
+        inFlightByUser.computeIfPresent(userId, (k, counter) -> {
+            int next = counter.decrementAndGet();
+            return next <= 0 ? null : counter;
+        });
     }
 
     private void proxyBuffered(HttpRequest request, HttpServletResponse response,

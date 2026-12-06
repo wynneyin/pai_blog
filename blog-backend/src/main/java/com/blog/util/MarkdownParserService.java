@@ -1,6 +1,7 @@
 package com.blog.util;
 
 import com.blog.dto.ArticleFrontMatter;
+import com.blog.security.AdminTokenVerifier;
 import com.vladsch.flexmark.ext.tables.TablesExtension;
 import com.vladsch.flexmark.ext.gfm.strikethrough.StrikethroughExtension;
 import com.vladsch.flexmark.ext.autolink.AutolinkExtension;
@@ -159,7 +160,7 @@ public class MarkdownParserService {
 
     public String parseMarkdown(String markdown) {
         Node document = parser.parse(markdown);
-        return renderer.render(document);
+        return AdminTokenVerifier.sanitizeHtml(renderer.render(document));
     }
 
     public String removeFrontMatter(String markdown) {

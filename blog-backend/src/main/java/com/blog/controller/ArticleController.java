@@ -5,9 +5,11 @@ import com.blog.dto.ArticleListResponse;
 import com.blog.dto.GraphResponse;
 import com.blog.dto.Pagination;
 import com.blog.model.Article;
+import com.blog.security.AdminTokenVerifier;
 import com.blog.service.ArticleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -71,12 +73,14 @@ public class ArticleController {
     }
 
     @PostMapping("/admin/cache/refresh")
-    public ApiResponse<?> refreshCache(@RequestHeader(value = "X-Admin-Token", required = false) String token) {
-        if (adminToken != null && !adminToken.isBlank() && !adminToken.equals(token)) {
-            return ApiResponse.error(401, "Invalid admin token");
+    public ResponseEntity<ApiResponse<?>> refreshCache(@RequestHeader(value = "X-Admin-Token", required = false) String token) {
+        AdminTokenVerifier.CheckResult check = AdminTokenVerifier.check(adminToken, token);
+        if (!check.ok()) {
+            return ResponseEntity.status(check.status())
+                    .body(ApiResponse.error(check.status().value(), check.message()));
         }
         articleService.clearCache();
-        return ApiResponse.success("cache refreshed");
+        return ResponseEntity.ok(ApiResponse.success("cache refreshed"));
     }
 
     private ArticleListResponse paginateSearchResult(List<Article> source, int page, int pageSize) {

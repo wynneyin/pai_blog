@@ -90,7 +90,7 @@ public class ShopService {
      * SHOP_ALLOW_SELF_PAY=false so only an administrator can confirm payment;
      * confirmation then credits the buyer's relay balance automatically.
      */
-    @Value("${blog.shop.allow-self-pay:true}")
+    @Value("${blog.shop.allow-self-pay:false}")
     private boolean allowSelfPay = true;
 
     public ShopService(
