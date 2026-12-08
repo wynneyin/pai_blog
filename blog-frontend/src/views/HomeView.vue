@@ -142,6 +142,38 @@ onUnmounted(() => {
     />
 
     <main class="container home-page__main">
+      <section class="atlas-spotlight" aria-labelledby="atlas-spotlight-title">
+        <div class="atlas-spotlight__glow" aria-hidden="true"></div>
+        <div class="atlas-spotlight__content">
+          <div class="atlas-spotlight__meta">
+            <span class="atlas-spotlight__badge">✦ INTERACTIVE REACT ATLAS</span>
+            <span class="atlas-spotlight__stats">7 CONSTELLATIONS · 72 PROJECTS &amp; PROFILERS · 88 SYNAPSES</span>
+          </div>
+          <h2 id="atlas-spotlight-title">
+            AI Infra 全景记忆星图 <span>· Neural Memory Atlas</span>
+          </h2>
+          <p class="atlas-spotlight__desc">
+            以力导向星云记忆图谱串联现代 AI 基础设施全栈：涵盖
+            <strong>算子 DSL（Triton / CuTe DSL / TileLang / Helion / Mirage）</strong>、
+            <strong>核心算子库（FlashInfer / FA4 / DeepGEMM / FlashMLA / Liger）</strong>、
+            <strong>PD 分离推理（vLLM / SGLang / Dynamo / Mooncake / NIXL）</strong>、
+            <strong>RLVR 强化学习与 MoE 通信（verl / Slime / AReaL / DeepEP / 3FS）</strong> 以及
+            <strong>闭源+开源性能剖析工具链（Nsight Systems &amp; Compute / Proton / HTA / Memory Viz）</strong>。
+          </p>
+          <div class="atlas-spotlight__pills">
+            <span># 60fps 力导向星图</span>
+            <span># 五大实战自动巡航回路</span>
+            <span># 1H/2H 跨层记忆扩散</span>
+            <span># 开源 + 闭源剖析 SOP</span>
+          </div>
+        </div>
+        <div class="atlas-spotlight__cta">
+          <a href="/ai-infra/" class="atlas-spotlight__btn">
+            进入全屏交互星图 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
       <div class="home-layout">
         <section id="articles" class="home-journal" aria-labelledby="articles-title">
           <div class="home-journal__heading">
@@ -255,6 +287,140 @@ onUnmounted(() => {
   width: min(1190px, 92vw);
   padding-top: 40px;
   padding-bottom: 85px;
+}
+
+.atlas-spotlight {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 40px;
+  padding: 26px 30px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #070d1f 0%, #101b3b 55%, #17234b 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: 0 18px 42px rgba(10, 18, 46, 0.18);
+  color: #f8fafc;
+}
+
+.atlas-spotlight__glow {
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.25), transparent 70%);
+  pointer-events: none;
+}
+
+.atlas-spotlight__content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1;
+}
+
+.atlas-spotlight__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.atlas-spotlight__badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #34d399);
+  color: #05101f;
+  font: 800 11px/1.3 "Space Grotesk", sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.atlas-spotlight__stats {
+  color: #94a3b8;
+  font: 600 11px/1.3 "JetBrains Mono", monospace;
+}
+
+.atlas-spotlight h2 {
+  margin: 0 0 9px;
+  color: #ffffff;
+  font: 800 clamp(20px, 2.2vw, 25px)/1.35 "Space Grotesk", "Noto Sans SC", sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.atlas-spotlight h2 span {
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.atlas-spotlight__desc {
+  margin: 0 0 14px;
+  color: #cbd5e1;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+.atlas-spotlight__desc strong {
+  color: #f1f5f9;
+  font-weight: 600;
+}
+
+.atlas-spotlight__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atlas-spotlight__pills span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.13);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: #bae6fd;
+  font: 600 11.5px/1.4 "DM Sans", "Noto Sans SC", sans-serif;
+}
+
+.atlas-spotlight__cta {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.atlas-spotlight__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: #050814;
+  font: 800 13.5px/1 "DM Sans", "Noto Sans SC", sans-serif;
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+  transition: transform 0.2s ease, filter 0.2s ease;
+  white-space: nowrap;
+}
+
+.atlas-spotlight__btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+@media (max-width: 780px) {
+  .atlas-spotlight {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 20px;
+  }
+
+  .atlas-spotlight__cta,
+  .atlas-spotlight__btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .home-layout {

@@ -11,6 +11,15 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/bookmarks", name: "bookmarks", component: BookmarksView },
+    {
+      path: "/ai-infra",
+      name: "ai-infra-atlas",
+      beforeEnter() {
+        window.location.replace("/ai-infra/");
+        return false;
+      },
+      component: HomeView
+    },
     { path: "/about", name: "about", component: AboutView },
     {
       path: "/relay",

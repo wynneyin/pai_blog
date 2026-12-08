@@ -58,6 +58,12 @@ onUnmounted(() => {
         <router-link :to="{ path: '/', hash: '#articles' }" class="site-header__link">
           文章
         </router-link>
+        <a
+          href="/ai-infra/"
+          class="site-header__link site-header__link--atlas"
+        >
+          星图
+        </a>
         <router-link
           to="/bookmarks"
           class="site-header__link"
@@ -270,6 +276,18 @@ onUnmounted(() => {
 [data-theme="dark"] .site-header__link--active {
   background: rgba(155, 135, 245, 0.2);
   color: #ffffff;
+}
+
+.site-header__link--atlas {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.site-header__link--atlas::before {
+  content: "✦";
+  font-size: 11px;
+  color: #38bdf8;
 }
 
 .site-header__actions {

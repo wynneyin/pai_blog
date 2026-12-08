@@ -72,6 +72,15 @@ onUnmounted(() => {
 
 const navActions = computed(() => [
   {
+    id: "nav-ai-infra-atlas",
+    group: "快捷导航",
+    icon: "🌌",
+    title: "打开 AI Infra 全景记忆星图",
+    subtitle: "72 核心开源项目与闭源剖析利器 · 60fps 力导向交互星图与巡航回路",
+    badge: "星图",
+    run: () => window.location.assign("/ai-infra/")
+  },
+  {
     id: "nav-home",
     group: "快捷导航",
     icon: "⌂",
