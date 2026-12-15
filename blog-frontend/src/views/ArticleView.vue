@@ -4,7 +4,6 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../api/client";
 import KnowledgeGraph from "../components/KnowledgeGraph.vue";
-import BookmarkSidebar from "../components/BookmarkSidebar.vue";
 import { sanitizeHtmlDocument } from "../utils/sanitizeHtml";
 
 const route = useRoute();
@@ -100,34 +99,22 @@ function enhanceCodeBlocks() {
     const bar = document.createElement("div");
     bar.className = "code-window__bar";
 
-    const left = document.createElement("div");
-    left.style.display = "inline-flex";
-    left.style.alignItems = "center";
-
-    const dots = document.createElement("span");
-    dots.className = "code-window__dots";
-    dots.setAttribute("aria-hidden", "true");
-    dots.innerHTML = "<i></i><i></i><i></i>";
-
     const langBadge = document.createElement("span");
     langBadge.className = "code-window__lang";
-    langBadge.textContent = lang;
-
-    left.appendChild(dots);
-    left.appendChild(langBadge);
+    langBadge.textContent = lang === "CODE" ? "" : lang;
 
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "code-window__copy";
-    copyBtn.textContent = "复制代码";
+    copyBtn.textContent = "复制";
     copyBtn.addEventListener("click", async () => {
       const rawText = (codeEl || pre).innerText || "";
       try {
         await navigator.clipboard.writeText(rawText);
-        copyBtn.textContent = "已复制 ✓";
+        copyBtn.textContent = "已复制";
         copyBtn.classList.add("code-window__copy--done");
         setTimeout(() => {
-          copyBtn.textContent = "复制代码";
+          copyBtn.textContent = "复制";
           copyBtn.classList.remove("code-window__copy--done");
         }, 1800);
       } catch {
@@ -135,7 +122,7 @@ function enhanceCodeBlocks() {
       }
     });
 
-    bar.appendChild(left);
+    bar.appendChild(langBadge);
     bar.appendChild(copyBtn);
 
     pre.classList.add("code-window__pre");
@@ -301,23 +288,23 @@ onUnmounted(() => {
     >
       <div
         class="reading-progress__bar"
-        :style="{ width: `${readingProgress}%` }"
+        :style="{ transform: `scaleX(${readingProgress / 100})` }"
       ></div>
     </div>
 
     <router-link to="/" class="article-page__back">
-      <span aria-hidden="true">←</span> 返回文章列表
+      <span aria-hidden="true">←</span> 文章列表
     </router-link>
 
     <p v-if="error" class="status status--error">{{ error }}</p>
 
     <div v-else-if="loading" class="article-skeleton" aria-busy="true">
-      <div class="skeleton-line" style="width: 110px; height: 22px"></div>
-      <div class="skeleton-line" style="width: 72%; height: 42px; margin-top: 18px"></div>
-      <div class="skeleton-line" style="width: 44%; height: 16px; margin-top: 16px"></div>
-      <div class="skeleton-line" style="width: 100%; height: 18px; margin-top: 36px"></div>
-      <div class="skeleton-line" style="width: 94%; height: 18px; margin-top: 12px"></div>
-      <div class="skeleton-line" style="width: 82%; height: 18px; margin-top: 12px"></div>
+      <div class="skeleton-line" style="width: 80px; height: 14px"></div>
+      <div class="skeleton-line" style="width: 72%; height: 32px; margin-top: 16px"></div>
+      <div class="skeleton-line" style="width: 40%; height: 14px; margin-top: 16px"></div>
+      <div class="skeleton-line" style="width: 100%; height: 15px; margin-top: 48px"></div>
+      <div class="skeleton-line" style="width: 94%; height: 15px; margin-top: 14px"></div>
+      <div class="skeleton-line" style="width: 82%; height: 15px; margin-top: 14px"></div>
     </div>
 
     <div v-else-if="article" class="article-layout">
@@ -325,10 +312,7 @@ onUnmounted(() => {
         class="article-toc"
         :style="tocItems.length ? '' : 'visibility:hidden'"
       >
-        <div class="article-toc__head">
-          <h2>文章目录</h2>
-          <span class="article-toc__percent">{{ readingProgress }}%</span>
-        </div>
+        <h2>目录</h2>
         <nav aria-label="文章章节导航">
           <a
             v-for="item in tocItems"
@@ -346,25 +330,22 @@ onUnmounted(() => {
 
       <article ref="articleRef" class="article">
         <header class="article__header">
-          <span>{{ article.category || "技术笔记" }}</span>
+          <span>{{ article.category || "笔记" }}</span>
           <h1>{{ article.title }}</h1>
           <div class="article__meta">
-            <span class="article__author">{{ article.author || "Wynne" }}</span>
+            <span>{{ article.author || "Wynne" }}</span>
             <span aria-hidden="true">·</span>
             <time :datetime="article.createdAt">
-              {{ dayjs(article.createdAt).format("YYYY-MM-DD HH:mm") }}
+              {{ dayjs(article.createdAt).format("YYYY-MM-DD") }}
             </time>
             <span aria-hidden="true">·</span>
-            <span>约 {{ readingStats.words }} 字</span>
+            <span>{{ readingStats.words }} 字</span>
             <span aria-hidden="true">·</span>
-            <span class="article__read-time">预计 {{ readingStats.minutes }} 分钟读完</span>
+            <span>{{ readingStats.minutes }} 分钟</span>
             <template v-if="article.views != null">
               <span aria-hidden="true">·</span>
-              <span>{{ article.views }} 阅读</span>
+              <span>{{ article.views }} 次阅读</span>
             </template>
-          </div>
-          <div v-if="article.tags?.length" class="article__tags">
-            <span v-for="tag in article.tags" :key="tag">#{{ tag }}</span>
           </div>
         </header>
 
@@ -375,34 +356,22 @@ onUnmounted(() => {
         ></section>
 
         <footer class="article__footer">
-          <div class="article__footer-note">
-            <strong>感谢阅读</strong>
-            <span>如果这篇工程笔记对你有启发，欢迎分享或去 GitHub 交流。</span>
+          <div v-if="article.tags?.length" class="article__tags">
+            <span v-for="tag in article.tags" :key="tag">#{{ tag }}</span>
           </div>
           <button
             type="button"
             class="article__share-btn"
             @click="copyArticleLink"
           >
-            {{ linkCopied ? "链接已复制 ✓" : "复制文章链接 ↗" }}
+            {{ linkCopied ? "已复制链接" : "复制链接" }}
           </button>
         </footer>
       </article>
 
-      <aside v-if="relatedArticles.length || article" class="article-related">
-        <KnowledgeGraph
-          v-if="article"
-          :current-slug="article.slug"
-          @navigate="(slug) => router.push(`/article/${slug}`)"
-        />
-
-        <div class="article-related__divider" aria-hidden="true"></div>
-
-        <template v-if="relatedArticles.length">
-          <h2>相关推荐</h2>
-          <div class="article-related__tags">
-            <span v-for="tag in relatedTags" :key="tag">#{{ tag }}</span>
-          </div>
+      <aside class="article-related">
+        <section v-if="relatedArticles.length">
+          <h2>相关文章</h2>
           <nav class="article-related__list">
             <router-link
               v-for="item in relatedArticles"
@@ -414,10 +383,12 @@ onUnmounted(() => {
               <small>{{ dayjs(item.createdAt).format("YYYY-MM-DD") }}</small>
             </router-link>
           </nav>
-          <div class="article-related__divider" aria-hidden="true"></div>
-        </template>
+        </section>
 
-        <BookmarkSidebar embedded />
+        <KnowledgeGraph
+          :current-slug="article.slug"
+          @navigate="(slug) => router.push(`/article/${slug}`)"
+        />
       </aside>
     </div>
   </main>
@@ -429,129 +400,55 @@ onUnmounted(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 3.5px;
+  height: 2px;
   z-index: 80;
-  background: transparent;
   pointer-events: none;
 }
 
 .reading-progress__bar {
   height: 100%;
-  background: linear-gradient(90deg, #523aab 0%, #c13a7f 55%, #38bdf8 100%);
-  box-shadow: 0 0 12px rgba(193, 58, 127, 0.45);
-  transition: width 0.1s linear;
+  background: var(--ink);
+  opacity: 0.6;
+  transform-origin: left center;
+  transition: transform 0.1s linear;
 }
 
 .article-skeleton {
-  max-width: 860px;
-  margin: 12px auto;
-  padding: 36px;
-  border-radius: 26px;
-  border: 1px solid var(--line);
-  background: var(--card);
-}
-
-.article-toc__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.article-toc__head h2 {
-  margin: 0;
-}
-
-.article-toc__percent {
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--brand-2-soft);
-  color: var(--brand-2);
-  font: 700 10.5px/1.4 "JetBrains Mono", monospace;
-}
-
-.article__author {
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.article__read-time {
-  color: var(--brand-2);
-  font-weight: 700;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
 .article__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 14px;
-}
-
-.article__tags span {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--line);
+  gap: 4px 12px;
   color: var(--muted);
-  font: 600 11.5px/1.3 "JetBrains Mono", monospace;
+  font-size: 13px;
 }
 
 .article__footer {
-  margin-top: 42px;
-  padding-top: 24px;
+  margin-top: 56px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
 }
 
-.article__footer-note strong {
-  display: block;
-  font-size: 15px;
-  color: var(--ink);
-}
-
-.article__footer-note span {
-  display: block;
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .article__share-btn {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
   cursor: pointer;
-  border: 1px solid var(--line-strong);
-  border-radius: 11px;
-  background: var(--bg-subtle);
-  color: var(--brand-2);
-  padding: 9px 15px;
-  font: 700 12.5px/1.3 "DM Sans", "Noto Sans SC", sans-serif;
-  transition: all 0.18s ease;
 }
 
 .article__share-btn:hover {
-  background: var(--brand-2);
-  border-color: var(--brand-2);
-  color: #ffffff;
+  color: var(--ink);
 }
 
-.article-related {
-  max-height: calc(100vh - 114px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-.article-related__divider {
-  margin: 18px 0;
-  border-top: 1px solid var(--line);
-}
-
-@media (max-width: 1120px) {
-  .article-related {
-    max-height: none;
-    overflow: visible;
-  }
-}
 </style>

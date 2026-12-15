@@ -300,8 +300,7 @@ function onKeydown(event) {
   align-items: flex-start;
   justify-content: center;
   padding: min(11vh, 96px) 16px 24px;
-  background: rgba(11, 15, 31, 0.52);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.28);
 }
 
 .cmd-modal {
@@ -309,8 +308,8 @@ function onKeydown(event) {
   max-height: min(74vh, 600px);
   display: flex;
   flex-direction: column;
-  border-radius: 20px;
-  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  border: 1px solid var(--line);
   background: var(--card);
   color: var(--ink);
   box-shadow: var(--shadow-lg);
@@ -327,9 +326,9 @@ function onKeydown(event) {
 }
 
 .cmd-search__icon {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
-  color: var(--brand-2);
+  color: var(--muted-2);
 }
 
 .cmd-search input {
@@ -340,7 +339,6 @@ function onKeydown(event) {
   background: transparent;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 500;
 }
 
 .cmd-search input::placeholder {
@@ -364,12 +362,11 @@ function onKeydown(event) {
 
 .cmd-search__esc {
   cursor: pointer;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--bg-subtle);
-  color: var(--muted);
-  padding: 4px 8px;
-  font: 700 10.5px/1 "JetBrains Mono", "Space Grotesk", monospace;
+  border: 0;
+  background: none;
+  color: var(--muted-2);
+  padding: 4px 0;
+  font: 500 11px/1 var(--font-mono);
 }
 
 .cmd-body {
@@ -387,10 +384,9 @@ function onKeydown(event) {
 
 .cmd-group__title {
   margin: 4px 10px 6px;
-  font: 800 10.5px/1.4 "Space Grotesk", "Noto Sans SC", sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-2);
 }
 
 .cmd-item {
@@ -400,7 +396,7 @@ function onKeydown(event) {
   gap: 12px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   text-align: left;
@@ -409,10 +405,11 @@ function onKeydown(event) {
 }
 
 .cmd-item--active {
-  background: var(--brand-2-soft);
+  background: var(--bg-subtle);
 }
 
 .cmd-item__icon {
+  display: none !important;
   flex: 0 0 34px;
   width: 34px;
   height: 34px;
@@ -436,8 +433,8 @@ function onKeydown(event) {
 
 .cmd-item__main strong {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
@@ -456,18 +453,11 @@ function onKeydown(event) {
 
 .cmd-item__badge {
   flex-shrink: 0;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 700;
+  color: var(--muted-2);
+  font-size: 12px;
 }
 
-.cmd-item--active .cmd-item__badge {
-  background: var(--brand-2);
-  color: #ffffff;
-}
+
 
 .cmd-empty {
   padding: 36px 20px;
@@ -477,7 +467,7 @@ function onKeydown(event) {
 
 .cmd-empty p {
   margin: 0 0 6px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -488,8 +478,7 @@ function onKeydown(event) {
   flex-wrap: wrap;
   padding: 10px 18px;
   border-top: 1px solid var(--line);
-  background: var(--bg-subtle);
-  color: var(--muted);
+  color: var(--muted-2);
   font-size: 11.5px;
 }
 
@@ -498,10 +487,10 @@ function onKeydown(event) {
   margin-right: 4px;
   padding: 2px 6px;
   border-radius: 5px;
-  border: 1px solid var(--line-strong);
-  background: var(--card);
-  color: var(--ink);
-  font: 600 10.5px/1.2 "JetBrains Mono", monospace;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font: 500 10.5px/1.2 var(--font-mono);
 }
 
 .cmd-fade-enter-active,
@@ -521,7 +510,7 @@ function onKeydown(event) {
 
 .cmd-fade-enter-from .cmd-modal,
 .cmd-fade-leave-to .cmd-modal {
-  transform: translateY(-10px) scale(0.98);
+  transform: translateY(-6px);
   opacity: 0;
 }
 </style>

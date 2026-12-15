@@ -30,7 +30,7 @@ function goto(page) {
       ← 上一页
     </button>
     <span class="pager__indicator">
-      第 <strong>{{ current }}</strong> / {{ totalPages }} 页
+      <strong>{{ current }}</strong> / {{ totalPages }}
     </span>
     <button
       type="button"
@@ -43,8 +43,12 @@ function goto(page) {
 </template>
 
 <style scoped>
+.pager__indicator {
+  font-variant-numeric: tabular-nums;
+}
+
 .pager__indicator strong {
   color: var(--ink);
-  font-family: "Space Grotesk", sans-serif;
+  font-weight: 500;
 }
 </style>

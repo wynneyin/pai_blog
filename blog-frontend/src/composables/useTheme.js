@@ -22,7 +22,7 @@ function applyThemeToDom(next) {
   document.documentElement.setAttribute("data-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", next === "dark" ? "#0d1329" : "#a8daf2");
+    meta.setAttribute("content", next === "dark" ? "#121212" : "#fdfdfc");
   }
 }
 

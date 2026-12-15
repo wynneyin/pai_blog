@@ -15,7 +15,7 @@ const emit = defineEmits(["change"]);
       :aria-pressed="!activeCategory"
       @click="emit('change', '')"
     >
-      全部文章
+      全部
     </button>
     <button
       v-for="item in categories"
@@ -35,53 +35,36 @@ const emit = defineEmits(["change"]);
 <style scoped>
 .topic-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
 }
 
 .topic-filters__item {
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg-subtle);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border: 0;
+  background: none;
   color: var(--muted);
-  padding: 7px 12px;
-  font: 700 12px/1.4 "DM Sans", "Noto Sans SC", sans-serif;
-  transition: all 0.18s ease;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
 
 .topic-filters__item span {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--card);
   color: var(--muted-2);
-  font: 700 10.5px/1.4 "Space Grotesk", sans-serif;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.topic-filters__item:hover {
-  border-color: var(--line-strong);
-  color: var(--brand-2);
-  background: var(--brand-2-soft);
-  transform: translateY(-1px);
+.topic-filters__item:hover,
+.topic-filters__item--active {
+  color: var(--ink);
 }
 
 .topic-filters__item--active {
-  background: var(--brand-2);
-  color: #ffffff;
-  border-color: var(--brand-2);
-  box-shadow: 0 6px 16px rgba(82, 58, 171, 0.22);
-}
-
-.topic-filters__item--active:hover {
-  background: var(--brand-2-hover);
-  color: #ffffff;
-}
-
-.topic-filters__item--active span {
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  font-weight: 500;
 }
 </style>
