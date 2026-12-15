@@ -23,7 +23,6 @@ const showRelayFooter = computed(
 
 const paletteOpen = ref(false);
 const showBackTop = ref(false);
-const scrollProgress = ref(0);
 
 function onKeydown(event) {
   if (!isBlog.value) return;
@@ -35,11 +34,7 @@ function onKeydown(event) {
 
 function onScroll() {
   const scrollTop = window.scrollY || document.documentElement.scrollTop;
-  const docHeight =
-    document.documentElement.scrollHeight - window.innerHeight;
-  showBackTop.value = scrollTop > 380;
-  scrollProgress.value =
-    docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+  showBackTop.value = scrollTop > 600;
 }
 
 function scrollToTop() {
@@ -91,16 +86,6 @@ onUnmounted(() => {
         title="回到顶部"
         @click="scrollToTop"
       >
-        <svg viewBox="0 0 36 36" class="back-top-btn__ring" aria-hidden="true">
-          <circle cx="18" cy="18" r="15.5" class="back-top-btn__track" />
-          <circle
-            cx="18"
-            cy="18"
-            r="15.5"
-            class="back-top-btn__fill"
-            :stroke-dasharray="`${(scrollProgress * 97.4) / 100} 97.4`"
-          />
-        </svg>
         <span aria-hidden="true">↑</span>
       </button>
     </Transition>
@@ -111,47 +96,24 @@ onUnmounted(() => {
 .back-top-btn {
   position: fixed;
   right: 24px;
-  bottom: 26px;
+  bottom: 24px;
   z-index: 45;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--card);
-  color: var(--brand-2);
-  box-shadow: var(--shadow);
+  background: var(--bg);
+  color: var(--muted);
   display: grid;
   place-items: center;
   cursor: pointer;
-  font: 800 16px/1 "Space Grotesk", sans-serif;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  font-size: 14px;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .back-top-btn:hover {
-  transform: translateY(-3px);
-  background: var(--card-hover);
-}
-
-.back-top-btn__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.back-top-btn__track {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 2.4;
-}
-
-.back-top-btn__fill {
-  fill: none;
-  stroke: var(--brand-2);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  transition: stroke-dasharray 0.12s linear;
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 </style>

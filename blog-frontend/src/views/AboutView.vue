@@ -10,17 +10,17 @@ const tags = ref([]);
 
 const focusAreas = [
   {
-    badge: "CUDA / KERNELS",
+    badge: "CUDA / Kernels",
     title: "GPU 并行计算与性能剖析",
     desc: "深入 SM Warp 调度、共享内存 Bank Conflict 消除、算子融合与 CUPTI Roofline 瓶颈诊断。"
   },
   {
-    badge: "LLM INFERENCE",
+    badge: "LLM Inference",
     title: "大模型高吞吐推理系统",
     desc: "探索 PagedAttention KV Cache、CUDA Graph 捕获、投机解码与多机多卡通信重叠。"
   },
   {
-    badge: "CRYPTO × GPU",
+    badge: "Crypto × GPU",
     title: "多 GPU 零知识证明加速",
     desc: "面向大规模 NTT 与 MSM 算子的显存感知二维并行（TetrisZK）及端到端流水线（Pipelonk）。"
   }
@@ -74,24 +74,12 @@ onMounted(async () => {
 
 <template>
   <main class="container about-page">
-    <router-link class="article-page__back" to="/">
-      <span aria-hidden="true">←</span> 返回首页
-    </router-link>
-
     <header class="about-hero">
-      <div class="about-hero__copy">
-        <p class="about-hero__kicker">ABOUT / WYNNE · SYSTEMS RESEARCHER</p>
-        <h1>你好，我是 Wynne<span>.</span></h1>
-        <p class="about-hero__subtitle">
-          研究与工程并行。专注于高性能 GPU 计算、大模型推理系统与可信密码学硬件加速，把硬核系统问题拆解得清晰、扎实、可复现。
-        </p>
-        <div class="about-hero__pills">
-          <span>ICCD '26 一作</span>
-          <span>PPoPP '26</span>
-          <span>CUDA &amp; AI Infra</span>
-          <span>Multi-GPU ZKP</span>
-        </div>
-      </div>
+      <h1>你好，我是 Wynne</h1>
+      <p class="about-hero__subtitle">
+        研究与工程并行。专注于高性能 GPU 计算、大模型推理系统与可信密码学硬件加速，把硬核系统问题拆解得清晰、扎实、可复现。
+      </p>
+      <p class="about-hero__pills">ICCD '26 一作 · PPoPP '26 · CUDA &amp; AI Infra · Multi-GPU ZKP</p>
     </header>
 
     <section class="about-bento" aria-label="核心研究方向">
@@ -116,8 +104,7 @@ onMounted(async () => {
 
       <div class="about-page__content">
         <section class="about-card">
-          <p class="about-card__kicker">PHILOSOPHY</p>
-          <h2>为什么写这个技术博客？</h2>
+          <h2>为什么写这个博客</h2>
           <p>
             系统工程里最迷人的部分往往藏在抽象层之下——一个不起眼的显存对齐、一次流水线气泡消除，或者一个跨卡通信拓扑的调整，都可能带来数量级的吞吐跃升。
           </p>
@@ -127,35 +114,30 @@ onMounted(async () => {
         </section>
 
         <section class="about-card">
-          <p class="about-card__kicker">MILESTONES</p>
-          <h2>近期科研与工程足迹</h2>
-          <div class="about-timeline">
-            <div
+          <h2>经历</h2>
+          <ol class="about-timeline">
+            <li
               v-for="(m, idx) in milestones"
               :key="idx"
               class="about-timeline__item"
             >
-              <div class="about-timeline__meta">
-                <span class="about-timeline__tag">{{ m.tag }}</span>
-                <span class="about-timeline__period">{{ m.period }}</span>
+              <span class="about-timeline__period">{{ m.tag }} · {{ m.period }}</span>
+              <div>
+                <h3>{{ m.title }}</h3>
+                <p>{{ m.subtitle }}</p>
               </div>
-              <h3>{{ m.title }}</h3>
-              <p>{{ m.subtitle }}</p>
-            </div>
-          </div>
+            </li>
+          </ol>
 
           <div class="about-page__actions">
             <a
               href="https://github.com/wynneyin"
               target="_blank"
               rel="noopener noreferrer"
-              class="about-btn about-btn--primary"
             >
-              访问 GitHub 主页 ↗
+              GitHub ↗
             </a>
-            <router-link to="/bookmarks" class="about-btn">
-              浏览我收藏的技术工具 →
-            </router-link>
+            <router-link to="/bookmarks">收藏的工具 →</router-link>
           </div>
         </section>
       </div>
@@ -165,256 +147,161 @@ onMounted(async () => {
 
 <style scoped>
 .about-page {
-  width: min(1180px, 92vw);
-}
-
-.about-hero {
-  position: relative;
-  overflow: hidden;
-  margin: 8px 0 28px;
-  padding: clamp(28px, 4vw, 46px);
-  border-radius: 28px;
-  background: var(--hero-gradient);
-  border: 1px solid var(--header-border);
-  color: var(--hero-ink);
-  box-shadow: var(--shadow-sm);
-}
-
-.about-hero__kicker {
-  margin: 0 0 12px;
-  font: 800 11.5px/1.4 "Space Grotesk", sans-serif;
-  letter-spacing: 0.15em;
-  color: var(--brand);
+  padding-top: 72px;
 }
 
 .about-hero h1 {
-  font-size: clamp(34px, 4.6vw, 56px);
-  margin: 0 0 14px;
-  letter-spacing: -0.045em;
-  font-weight: 800;
-}
-
-.about-hero h1 span {
-  color: var(--brand);
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .about-hero__subtitle {
-  max-width: 66ch;
-  margin: 0;
-  color: var(--hero-sub);
-  font-size: 15.5px;
-  line-height: 1.88;
+  max-width: 600px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
 }
 
 .about-hero__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.about-hero__pills span {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(59, 98, 158, 0.2);
-  font: 700 11px/1.4 "JetBrains Mono", "Space Grotesk", sans-serif;
-  color: var(--hero-ink);
-}
-
-[data-theme="dark"] .about-hero__pills span {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(155, 135, 245, 0.25);
+  margin: 12px 0 0;
+  color: var(--muted-2);
+  font-size: 13px;
 }
 
 .about-bento {
+  margin-top: 56px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.about-bento__card {
-  padding: 22px 24px;
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.about-bento__card:hover {
-  transform: translateY(-3px);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow);
+  gap: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 
 .about-bento__badge {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--brand-2-soft);
-  color: var(--brand-2);
-  font: 800 10.5px/1.4 "JetBrains Mono", monospace;
-  letter-spacing: 0.06em;
+  color: var(--muted-2);
+  font-size: 12px;
 }
 
 .about-bento__card h2 {
-  margin: 13px 0 8px;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  margin: 6px 0 8px;
   color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .about-bento__card p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.78;
   color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.75;
 }
 
 .about-page__layout {
+  margin-top: 64px;
   display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 80px;
   align-items: start;
 }
 
 .about-page__content {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-}
-
-.about-card {
-  padding: clamp(22px, 3vw, 32px);
-  border-radius: 24px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
-}
-
-.about-card__kicker {
-  margin: 0 0 8px;
-  font: 800 11px/1.4 "Space Grotesk", sans-serif;
-  letter-spacing: 0.14em;
-  color: var(--brand);
+  gap: 48px;
 }
 
 .about-card h2 {
   margin: 0 0 14px;
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
   color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .about-card > p {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   color: var(--ink-soft);
   font-size: 15px;
-  line-height: 1.95;
-}
-
-.about-card > p:last-child {
-  margin-bottom: 0;
+  line-height: 1.9;
 }
 
 .about-timeline {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .about-timeline__item {
-  padding: 15px 18px;
-  border-radius: 15px;
-  border: 1px solid var(--line);
-  background: var(--bg-subtle);
-  transition: border-color 0.18s ease, transform 0.18s ease;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
 }
 
-.about-timeline__item:hover {
-  border-color: var(--brand-2);
-  transform: translateX(3px);
-}
-
-.about-timeline__meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.about-timeline__tag {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: 11px;
-  font-weight: 800;
+.about-timeline__item:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .about-timeline__period {
-  font: 600 11.5px/1.3 "JetBrains Mono", monospace;
-  color: var(--muted);
+  color: var(--muted-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .about-timeline__item h3 {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 700;
+  margin: 0;
   color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.55;
 }
 
 .about-timeline__item p {
-  margin: 0;
-  font-size: 13px;
+  margin: 2px 0 0;
   color: var(--muted);
+  font-size: 13px;
 }
 
 .about-page__actions {
+  margin-top: 24px;
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 26px;
+  gap: 24px;
+  font-size: 13.5px;
 }
 
-.about-btn {
-  padding: 10px 17px;
-  border-radius: 12px;
-  border: 1px solid var(--line-strong);
-  background: var(--bg-subtle);
-  color: var(--brand-2);
-  font-size: 13px;
-  font-weight: 800;
-  transition: all 0.18s ease;
+.about-page__actions a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
 }
 
-.about-btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--brand-2);
+.about-page__actions a:hover {
+  color: var(--brand);
+  border-color: var(--brand);
 }
 
-.about-btn--primary {
-  background: var(--brand-2);
-  border-color: var(--brand-2);
-  color: #ffffff;
-}
+@media (max-width: 860px) {
+  .about-page {
+    padding-top: 40px;
+  }
 
-.about-btn--primary:hover {
-  background: var(--brand-2-hover);
-  color: #ffffff;
-}
-
-@media (max-width: 920px) {
   .about-bento {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .about-page__layout {
     grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .about-timeline__item {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }
 </style>

@@ -28,22 +28,11 @@ function reset() {
 
 <template>
   <main class="container bookmarks-page">
-    <router-link to="/" class="article-page__back">
-      <span aria-hidden="true">←</span> 返回首页
-    </router-link>
-
     <header class="collection-intro">
-      <div>
-        <p class="collection-eyebrow">BOOKMARKS / 网络书签与科研工具箱</p>
-        <h1>值得反复打开的网站<span>。</span></h1>
-        <p class="collection-description">
-          把好用的 GPU 剖析工具、常读的架构文档和有趣的工程发现，收进同一个角落。
-        </p>
-      </div>
-      <div class="collection-total">
-        <strong>{{ bookmarks.length.toString().padStart(2, "0") }}</strong>
-        <span>个精选站点 · 持续收录</span>
-      </div>
+      <h1>收藏</h1>
+      <p class="collection-description">
+        常用的 GPU 剖析工具、架构文档和一些有意思的工程发现，共 {{ bookmarks.length }} 个。
+      </p>
     </header>
 
     <section class="collection-toolbar" aria-label="筛选收藏">
@@ -61,384 +50,185 @@ function reset() {
       </div>
       <label class="collection-search">
         <span class="sr-only">搜索收藏网站</span>
-        <span aria-hidden="true">⌕</span>
         <input
           v-model="keyword"
           type="search"
-          placeholder="搜索名称、描述或网址…"
+          placeholder="搜索"
         />
       </label>
     </section>
 
-    <p class="collection-caption" role="status" aria-live="polite">
-      {{ category === "全部" ? "所有收藏" : category }}
-      <span>/ {{ filtered.length }} 个网站</span>
-    </p>
+    <ul v-if="filtered.length" class="bookmark-list" role="list">
+      <li v-for="site in filtered" :key="site.url">
+        <a
+          :href="site.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bookmark-row"
+          :aria-label="`${site.name}（在新标签页打开）`"
+        >
+          <span class="bookmark-row__name">{{ site.name }}</span>
+          <span class="bookmark-row__desc">{{ site.description }}</span>
+          <span class="bookmark-row__host">{{ hostname(site.url) }} ↗</span>
+        </a>
+      </li>
+    </ul>
 
-    <div v-if="filtered.length" class="bookmark-grid">
-      <a
-        v-for="site in filtered"
-        :key="site.url"
-        :href="site.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bookmark-card"
-        :style="{ '--mark-color': site.color }"
-        :aria-label="`${site.name}（在新标签页打开）`"
-      >
-        <div class="bookmark-card__top">
-          <span class="bookmark-mark">{{ site.mark }}</span>
-          <span class="bookmark-category">{{ site.category }}</span>
-          <span class="bookmark-arrow" aria-hidden="true">↗</span>
-        </div>
-        <h2>{{ site.name }}</h2>
-        <p>{{ site.description }}</p>
-        <div class="bookmark-card__bottom">
-          <span>{{ hostname(site.url) }}</span>
-          <span>访问网站 ↗</span>
-        </div>
-      </a>
+    <div v-else class="collection-empty" role="status">
+      <p>没有找到匹配的网站。</p>
+      <button type="button" @click="reset">查看全部</button>
     </div>
-
-    <div v-else class="collection-empty">
-      <span aria-hidden="true">⌕</span>
-      <h2>还没有找到这个网站</h2>
-      <p>换个关键词，或看看其他分类。</p>
-      <button type="button" @click="reset">查看全部收藏</button>
-    </div>
-
-    <footer class="collection-footer">
-      <span>好工具与好文章，慢慢攒。</span>
-      <span>所有链接均在新标签页打开 ↗</span>
-    </footer>
   </main>
 </template>
 
 <style scoped>
 .bookmarks-page {
-  width: min(1190px, 92vw);
-  padding-top: 32px;
-}
-
-.collection-intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding-bottom: 30px;
-  border-bottom: 1px solid var(--line);
-}
-
-.collection-eyebrow {
-  margin: 0 0 14px;
-  font: 800 11.5px/1.5 "Space Grotesk", sans-serif;
-  letter-spacing: 0.15em;
-  color: var(--brand);
+  padding-top: 72px;
 }
 
 .collection-intro h1 {
-  font-size: clamp(32px, 4.1vw, 52px);
-  line-height: 1.28;
-  margin: 0 0 14px;
-  letter-spacing: -0.045em;
-  font-weight: 800;
+  margin: 0;
   color: var(--ink);
-}
-
-.collection-intro h1 span {
-  color: var(--brand);
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .collection-description {
+  margin: 12px 0 0;
   color: var(--muted);
-  margin: 0;
   font-size: 15px;
-  line-height: 1.82;
-}
-
-.collection-total {
-  display: grid;
-  text-align: right;
-  flex-shrink: 0;
-  gap: 6px;
-  padding: 16px 20px;
-  border-radius: 18px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--line);
-}
-
-.collection-total strong {
-  font: 800 44px/1 "Space Grotesk", sans-serif;
-  color: var(--brand-2);
-}
-
-.collection-total span {
-  color: var(--muted);
-  font-size: 12px;
+  line-height: 1.8;
 }
 
 .collection-toolbar {
+  margin-top: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 26px 0 14px;
+  gap: 20px;
   flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
 .collection-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 18px;
 }
 
 .collection-filters button {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  padding: 8px 15px;
+  border: 0;
+  background: none;
+  padding: 0;
   color: var(--muted);
+  font-size: 14px;
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-  transition: all 0.18s ease;
+  transition: color 0.15s ease;
 }
 
-.collection-filters button:hover:not(.selected) {
-  border-color: var(--line-strong);
-  color: var(--brand-2);
-  background: var(--brand-2-soft);
+.collection-filters button:hover,
+.collection-filters button.selected {
+  color: var(--ink);
 }
 
 .collection-filters button.selected {
-  background: var(--brand-2);
-  border-color: var(--brand-2);
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(82, 58, 171, 0.22);
-}
-
-.collection-search {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 9px 14px;
-  background: var(--card);
-  color: var(--muted);
-  transition: border-color 0.18s ease;
+  font-weight: 500;
 }
 
 .collection-search input {
+  width: 200px;
   border: 0;
-  background: transparent;
-  min-width: 0;
-  width: 220px;
+  border-bottom: 1px solid var(--line-strong);
   outline: 0;
-  font-size: 13.5px;
+  padding: 4px 0;
+  background: none;
   color: var(--ink);
+  font-size: 14px;
+}
+
+.collection-search input:focus {
+  border-bottom-color: var(--ink);
 }
 
 .collection-search input::placeholder {
   color: var(--muted-2);
 }
 
-.collection-search:focus-within {
-  border-color: var(--brand-2);
-  outline: 3px solid var(--brand-2-soft);
+.bookmark-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.collection-caption {
-  margin: 10px 0 18px;
-  font-size: 13px;
-  font-weight: 700;
+.bookmark-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.bookmark-row__name {
   color: var(--ink);
-}
-
-.collection-caption span {
-  color: var(--muted);
   font-weight: 500;
-  margin-left: 6px;
+  transition: color 0.15s ease;
 }
 
-.bookmark-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.bookmark-card {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 24px;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
-}
-
-.bookmark-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--mark-color, var(--brand-2));
-  opacity: 0.72;
-}
-
-.bookmark-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow);
-  background: var(--card-hover);
-}
-
-.bookmark-card__top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.bookmark-mark {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: var(--mark-color);
-  color: #ffffff;
-  font: 800 14px/1 "Space Grotesk", sans-serif;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
-}
-
-.bookmark-category {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  font-size: 11px;
-  font-weight: 700;
+.bookmark-row__desc {
   color: var(--muted);
 }
 
-.bookmark-arrow {
-  margin-left: auto;
-  color: var(--brand-2);
-  font-size: 19px;
-  transition: transform 0.18s ease;
-}
-
-.bookmark-card:hover .bookmark-arrow {
-  transform: translate(3px, -3px);
-}
-
-.bookmark-card h2 {
-  color: var(--ink);
-  font-size: 18.5px;
-  font-weight: 800;
-  line-height: 1.38;
-  margin: 20px 0 10px;
-}
-
-.bookmark-card p {
-  color: var(--muted);
-  font-size: 13.8px;
-  line-height: 1.85;
-  margin: 0 0 22px;
-  flex: 1;
-}
-
-.bookmark-card__bottom {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  border-top: 1px dashed var(--line);
-  padding-top: 14px;
-  font: 600 11.5px/1.5 "JetBrains Mono", "DM Sans", sans-serif;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.bookmark-card__bottom span:last-child {
-  color: var(--brand-2);
-  font-family: "DM Sans", "Noto Sans SC", sans-serif;
-  font-weight: 700;
+.bookmark-row__host {
+  color: var(--muted-2);
+  font-size: 12.5px;
+  font-family: var(--font-mono);
   white-space: nowrap;
 }
 
-.collection-footer {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 38px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12.5px;
+.bookmark-row:hover .bookmark-row__name {
+  color: var(--brand);
 }
 
 .collection-empty {
-  text-align: center;
-  padding: 48px 20px;
-  border: 1px dashed var(--line-strong);
-  border-radius: 20px;
-  background: var(--bg-subtle);
-}
-
-.collection-empty > span {
-  font-size: 36px;
-  color: var(--brand-2);
-}
-
-.collection-empty h2 {
-  font-size: 20px;
-  color: var(--ink);
+  padding: 48px 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .collection-empty p {
-  color: var(--muted);
+  margin: 0 0 10px;
 }
 
 .collection-empty button {
   border: 0;
-  padding: 11px 18px;
-  background: var(--brand-2);
-  color: #ffffff;
-  border-radius: 11px;
-  font-weight: 700;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 
-@media (max-width: 960px) {
-  .bookmark-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .bookmarks-page {
-    padding-top: 24px;
+    padding-top: 40px;
   }
 
-  .collection-intro {
-    align-items: flex-start;
-  }
-
-  .collection-total {
-    display: none;
-  }
-
-  .bookmark-grid {
+  .bookmark-row {
     grid-template-columns: 1fr;
+    gap: 2px;
   }
 
-  .collection-search,
   .collection-search input {
+    width: 100%;
+  }
+
+  .collection-search {
     width: 100%;
   }
 }

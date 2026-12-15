@@ -1,6 +1,6 @@
 <script setup>
 import * as d3 from "d3";
-import { onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import api from "../api/client";
 import { useTheme } from "../composables/useTheme";
 
@@ -14,6 +14,12 @@ const { isDark } = useTheme();
 const container = ref(null);
 const loading = ref(true);
 const graphData = ref(null);
+const hasNeighbors = computed(() => {
+  const links = graphData.value?.links || [];
+  return links.some(
+    (l) => l.source === props.currentSlug || l.target === props.currentSlug
+  );
+});
 let simulation = null;
 let resizeObserver = null;
 let svgSelection = null;
@@ -33,31 +39,31 @@ async function fetchGraph() {
 function palette() {
   if (isDark.value) {
     return {
-      wikiStroke: "#9b87f5",
-      tagStroke: "#475569",
-      arrow: "#94a3b8",
-      currentFill: "#9b87f5",
-      currentStroke: "#ddd6fe",
-      tagFill: "#f472b6",
-      tagRing: "rgba(244, 114, 182, 0.35)",
-      articleFill: "#38bdf8",
-      articleRing: "#93c5fd",
-      currentText: "#f5f3ff",
-      otherText: "#cbd5e1"
+      wikiStroke: "#5a5a56",
+      tagStroke: "#3a3a37",
+      arrow: "#6f6f6b",
+      currentFill: "#e9e9e6",
+      currentStroke: "#121212",
+      tagFill: "#6f6f6b",
+      tagRing: "#121212",
+      articleFill: "#8fb3d6",
+      articleRing: "#121212",
+      currentText: "#e9e9e6",
+      otherText: "#9a9a95"
     };
   }
   return {
-    wikiStroke: "#6348c7",
-    tagStroke: "#94a3b8",
-    arrow: "#64748b",
-    currentFill: "#523aab",
-    currentStroke: "#c4b5fd",
-    tagFill: "#d6458b",
-    tagRing: "#fbcfe8",
-    articleFill: "#2563eb",
-    articleRing: "#bfdbfe",
-    currentText: "#23194f",
-    otherText: "#475569"
+    wikiStroke: "#b5b5b0",
+    tagStroke: "#d9d9d4",
+    arrow: "#9b9b96",
+    currentFill: "#1b1b1a",
+    currentStroke: "#fdfdfc",
+    tagFill: "#b5b5b0",
+    tagRing: "#fdfdfc",
+    articleFill: "#2f5d8a",
+    articleRing: "#fdfdfc",
+    currentText: "#1b1b1a",
+    otherText: "#6e6e6a"
   };
 }
 
@@ -158,7 +164,7 @@ function buildGraph(data) {
     .attr("stroke", (d) =>
       d.type === "wikilink" ? colors.wikiStroke : colors.tagStroke
     )
-    .attr("stroke-width", (d) => (d.type === "wikilink" ? 1.7 : 1.15))
+    .attr("stroke-width", 1)
     .attr("stroke-dasharray", (d) => (d.type === "tag" ? "3,3" : null))
     .attr("marker-end", (d) =>
       d.type === "wikilink" ? "url(#kg-arrow)" : null
@@ -211,9 +217,9 @@ function buildGraph(data) {
   node
     .append("circle")
     .attr("r", (d) => {
-      if (d.id === current) return 10.5;
-      if (d.type === "tag") return 5.5;
-      return 7.5;
+      if (d.id === current) return 6;
+      if (d.type === "tag") return 3.5;
+      return 4.5;
     })
     .attr("fill", (d) => {
       if (d.id === current) return colors.currentFill;
@@ -225,7 +231,7 @@ function buildGraph(data) {
       if (d.type === "tag") return colors.tagRing;
       return colors.articleRing;
     })
-    .attr("stroke-width", (d) => (d.id === current ? 3 : 2));
+    .attr("stroke-width", 1.5);
 
   node
     .append("text")
@@ -233,10 +239,10 @@ function buildGraph(data) {
       const label = d.type === "tag" ? `#${d.title}` : d.title;
       return label.length > 13 ? label.slice(0, 12) + "…" : label;
     })
-    .attr("x", (d) => (d.type === "tag" ? 8 : 13))
+    .attr("x", (d) => (d.id === current ? 10 : 8))
     .attr("y", 4)
     .attr("font-size", (d) => (d.type === "tag" ? "10px" : "11px"))
-    .attr("font-weight", (d) => (d.id === current ? "700" : "600"))
+    .attr("font-weight", (d) => (d.id === current ? "600" : "400"))
     .attr("fill", (d) =>
       d.id === current ? colors.currentText : colors.otherText
     )
@@ -282,9 +288,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="kg-wrapper">
+  <div v-show="hasNeighbors" class="kg-wrapper">
     <div class="kg-head">
-      <h2>知识图谱</h2>
+      <h2>关联图谱</h2>
       <button
         v-if="graphData"
         type="button"
@@ -292,7 +298,7 @@ onUnmounted(() => {
         title="重置画布缩放"
         @click="resetZoom"
       >
-        重置 ⟲
+        重置
       </button>
     </div>
 
@@ -309,67 +315,55 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.kg-wrapper {
-  margin-top: 2px;
-}
-
 .kg-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   margin-bottom: 10px;
 }
 
 .kg-head h2 {
   margin: 0;
-  font: 800 12.5px/1.4 "Space Grotesk", "Noto Sans SC", sans-serif;
-  color: var(--brand);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-2);
 }
 
 .kg-reset {
   cursor: pointer;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--bg-subtle);
-  color: var(--muted);
-  padding: 3px 8px;
-  font: 700 10.5px/1.2 "DM Sans", "Noto Sans SC", sans-serif;
-  transition: border-color 0.16s ease, color 0.16s ease;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted-2);
+  font-size: 12px;
 }
 
 .kg-reset:hover {
-  border-color: var(--brand-2);
-  color: var(--brand-2);
+  color: var(--ink);
 }
 
 .kg-canvas {
   width: 100%;
-  height: 248px;
-  background: var(--kg-bg);
-  border-radius: 14px;
-  border: 1px solid var(--kg-border);
+  height: 220px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   overflow: hidden;
-  transition: background 0.28s ease, border-color 0.28s ease;
 }
 
 .kg-status {
+  margin: 0;
+  padding: 12px 0;
   font-size: 12.5px;
-  color: var(--muted);
-  text-align: center;
-  padding: 28px 0;
-  border-radius: 14px;
-  background: var(--bg-subtle);
+  color: var(--muted-2);
 }
 
 .kg-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 9px;
-  font-size: 11px;
-  color: var(--muted);
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--muted-2);
 }
 
 .kg-legend span {
@@ -379,25 +373,21 @@ onUnmounted(() => {
 }
 
 .kg-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   display: inline-block;
 }
 
 .kg-dot--self {
-  background: var(--brand-2);
+  background: var(--ink);
 }
 
 .kg-dot--article {
-  background: #2563eb;
-}
-
-[data-theme="dark"] .kg-dot--article {
-  background: #38bdf8;
+  background: var(--brand);
 }
 
 .kg-dot--tag {
-  background: var(--brand);
+  background: var(--muted-2);
 }
 </style>
