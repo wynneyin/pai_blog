@@ -56,6 +56,10 @@ jobs:
     if: ${{ !cancelled() && (needs.preflight.result == 'success' || needs.preflight.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
+      # Read earlier runs of this workflow to find the last deployed commit.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,11 +103,31 @@ jobs:
 
       - name: Prepare frontend release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .ci-artifacts
           tar -C blog-frontend/dist -czf .ci-artifacts/frontend.tar.gz .
           printf '%s\n' "$GITHUB_SHA" > .ci-artifacts/commit
-          git bundle create .ci-artifacts/repo.bundle HEAD
+          # A bundle of the whole history is ~75 MB (mostly podcast audio) and
+          # stalls on the slow link to the server. Send only the commits since
+          # the last successful deployment: the server already has that commit.
+          # Fall back to the full history if no such commit can be found.
+          base=""
+          for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-articles.yml/runs?branch=main&status=success&per_page=30" \
+                         --jq '.workflow_runs[] | select(.event != "pull_request") | .head_sha' 2>/dev/null || true); do
+            if [ "$sha" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then
+              base="$sha"
+              break
+            fi
+          done
+          if [ -n "$base" ] && git bundle create .ci-artifacts/repo.bundle HEAD "^$base"; then
+            echo "Bundled the commits after $base."
+          else
+            echo 'No deployed base commit found; bundling the full history.'
+            git bundle create .ci-artifacts/repo.bundle HEAD
+          fi
+          ls -lh .ci-artifacts
 
       - name: Upload frontend release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -138,6 +162,9 @@ jobs:
           script: |
             set -eu
             cd "$DEPLOY_PATH"
+            # Remove release uploads left behind by earlier or cancelled runs.
+            find /tmp -maxdepth 1 -type d -name 'pai-blog-*' ! -path "$DEPLOY_BUNDLE" -mmin +120 \
+              -exec rm -rf -- {} + 2>/dev/null || true
             exec 9>/tmp/auto_git_pull_pai_blog.lock
             flock -w 900 9
             test "$(git branch --show-current)" = main
