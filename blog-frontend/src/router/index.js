@@ -131,6 +131,12 @@ const router = createRouter({
       meta: { title: "商城后台" }
     },
     {
+      path: "/write",
+      name: "write",
+      component: () => import("../views/WriteView.vue"),
+      meta: { title: "写文章" }
+    },
+    {
       path: "/",
       name: "home",
       component: HomeView
