@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /** Maps editor errors to real HTTP status codes, scoped to the editor endpoints. */
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = ArticleAdminController.class)
+@RestControllerAdvice(assignableTypes = {ArticleAdminController.class, WriterAuthController.class})
 public class PublishExceptionHandler {
 
     @ExceptionHandler(PublishException.class)
