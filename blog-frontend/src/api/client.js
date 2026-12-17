@@ -10,7 +10,9 @@ api.interceptors.response.use(
   (error) => {
     const message =
       error?.response?.data?.message || error?.message || "请求失败";
-    return Promise.reject(new Error(message));
+    const wrapped = new Error(message);
+    wrapped.status = error?.response?.status;
+    return Promise.reject(wrapped);
   }
 );
 

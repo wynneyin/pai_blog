@@ -54,7 +54,8 @@ class ArticleAdminHttpTest {
         ReflectionTestUtils.setField(webArticles, "articlesPath", articles.toString());
         ReflectionTestUtils.setField(webArticles, "webDir", "web");
 
-        ArticleAdminController admin = new ArticleAdminController(webArticles);
+        ArticleAdminController admin = new ArticleAdminController(webArticles,
+                new WriterAuthService(articles.resolve("writer-auth.json").toString()));
         ReflectionTestUtils.setField(admin, "adminToken", TOKEN);
         ArticleController publicApi = new ArticleController(articleService);
         ReflectionTestUtils.setField(publicApi, "adminToken", TOKEN);

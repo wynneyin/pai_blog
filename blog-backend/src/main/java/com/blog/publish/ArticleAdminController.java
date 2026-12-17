@@ -2,6 +2,7 @@ package com.blog.publish;
 
 import com.blog.dto.ApiResponse;
 import com.blog.security.AdminTokenVerifier;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,24 +15,30 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
 import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * Write, edit and delete articles from the browser. Every endpoint needs the
- * site owner's X-Admin-Token (BLOG_ADMIN_TOKEN), like the shop and relay admin.
+ * Write, edit and delete articles from the browser. Every endpoint needs either
+ * a password login session (X-Writer-Session, see {@link WriterAuthController})
+ * or the site owner's X-Admin-Token (BLOG_ADMIN_TOKEN).
  */
 @RestController
 @RequestMapping("/api/admin/articles")
 public class ArticleAdminController {
 
     private final WebArticleService webArticles;
+    private final WriterAuthService writerAuth;
 
     @Value("${blog.admin-token:}")
     private String adminToken;
 
-    public ArticleAdminController(WebArticleService webArticles) {
+    public ArticleAdminController(WebArticleService webArticles, WriterAuthService writerAuth) {
         this.webArticles = webArticles;
+        this.writerAuth = writerAuth;
     }
 
     public record PreviewRequest(String body) {
@@ -77,6 +84,11 @@ public class ArticleAdminController {
     }
 
     private ResponseEntity<ApiResponse<?>> guarded(String token, Supplier<Object> action) {
+        HttpServletRequest request =
+                ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+        if (writerAuth.validSession(request.getHeader(WriterAuthController.SESSION_HEADER))) {
+            return ResponseEntity.ok(ApiResponse.success(action.get()));
+        }
         AdminTokenVerifier.CheckResult check = AdminTokenVerifier.check(adminToken, token);
         if (!check.ok()) {
             return ResponseEntity.status(check.status())

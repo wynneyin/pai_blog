@@ -8,18 +8,32 @@ import {
   getWebArticle,
   listWebArticles,
   previewMarkdown,
-  updateWebArticle
+  updateWebArticle,
+  writerChangePassword,
+  writerLogin,
+  writerLogout,
+  writerResetPassword,
+  writerStatus
 } from "../api/adminArticles";
 import { sanitizeHtmlDocument } from "../utils/sanitizeHtml";
 
-const TOKEN_KEY = "pai_blog_admin_token";
+// The login session lives in sessionStorage, so closing the tab means typing the password again.
+const SESSION_KEY = "pai_blog_writer_session";
 const DRAFT_KEY = "pai_blog_write_draft";
 
-const token = ref(sessionStorage.getItem(TOKEN_KEY) || "");
-const tokenInput = ref("");
+const token = ref(sessionStorage.getItem(SESSION_KEY) || "");
 const authed = ref(false);
+const gateMode = ref("loading"); // loading | login | setup | reset
 const checking = ref(false);
 const authError = ref("");
+const authNotice = ref("");
+const passwordInput = ref("");
+const adminTokenInput = ref("");
+const newPassword = ref("");
+const newPasswordAgain = ref("");
+
+const showChange = ref(false);
+const change = reactive({ current: "", next: "", again: "", busy: false, error: "", done: "" });
 
 const posts = ref([]);
 const categories = ref([]);
@@ -70,36 +84,156 @@ function fillForm(data) {
 
 /* ---------- auth ---------- */
 
-async function signIn(candidate) {
-  const key = (candidate ?? tokenInput.value).trim();
-  if (!key) {
-    authError.value = "请输入后台令牌";
+const MIN_PASSWORD = 8;
+
+async function checkStatus() {
+  gateMode.value = "loading";
+  authError.value = "";
+  try {
+    const status = await writerStatus(token.value);
+    if (status.signedIn) {
+      await enterEditor();
+      return;
+    }
+    clearSession();
+    gateMode.value = status.passwordSet ? "login" : "setup";
+  } catch (e) {
+    gateMode.value = "login";
+    authError.value = e.message || "连接失败";
+  }
+}
+
+function useSession(session) {
+  token.value = session.token;
+  sessionStorage.setItem(SESSION_KEY, session.token);
+}
+
+function clearSession() {
+  token.value = "";
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
+async function enterEditor() {
+  posts.value = await listWebArticles(token.value);
+  authed.value = true;
+  authError.value = "";
+  authNotice.value = "";
+  passwordInput.value = "";
+  adminTokenInput.value = "";
+  newPassword.value = "";
+  newPasswordAgain.value = "";
+  loadCategories();
+  restoreDraft();
+}
+
+async function login() {
+  if (!passwordInput.value) {
+    authError.value = "请输入密码";
     return;
   }
   checking.value = true;
   authError.value = "";
   try {
-    posts.value = await listWebArticles(key);
-    token.value = key;
-    sessionStorage.setItem(TOKEN_KEY, key);
-    authed.value = true;
-    tokenInput.value = "";
-    loadCategories();
-    restoreDraft();
+    useSession(await writerLogin(passwordInput.value));
+    await enterEditor();
   } catch (e) {
-    sessionStorage.removeItem(TOKEN_KEY);
-    token.value = "";
-    authError.value = /token|401/i.test(e.message) ? "令牌不对" : e.message || "验证失败";
+    passwordInput.value = "";
+    authError.value = e.message || "登录失败";
+    if (e.status === 409) gateMode.value = "setup";
   } finally {
     checking.value = false;
   }
 }
 
-function signOut() {
+function newPasswordProblem(next, again) {
+  if (next.length < MIN_PASSWORD) return `密码至少 ${MIN_PASSWORD} 位`;
+  if (next !== again) return "两次输入的密码不一样";
+  return "";
+}
+
+async function resetPassword() {
+  const problem = !adminTokenInput.value.trim()
+    ? "请输入后台令牌"
+    : newPasswordProblem(newPassword.value, newPasswordAgain.value);
+  if (problem) {
+    authError.value = problem;
+    return;
+  }
+  checking.value = true;
+  authError.value = "";
+  try {
+    useSession(await writerResetPassword(adminTokenInput.value.trim(), newPassword.value));
+    await enterEditor();
+    message.value = "密码已设置，以后用这个密码登录";
+  } catch (e) {
+    authError.value = e.message || "设置失败";
+  } finally {
+    checking.value = false;
+  }
+}
+
+function openReset() {
+  authError.value = "";
+  gateMode.value = "reset";
+}
+
+async function signOut() {
   if (dirty.value && !confirm("有未发布的修改，确定退出吗？草稿会保留在这台电脑上。")) return;
-  sessionStorage.removeItem(TOKEN_KEY);
-  token.value = "";
+  const session = token.value;
+  clearSession();
   authed.value = false;
+  gateMode.value = "login";
+  showChange.value = false;
+  try {
+    await writerLogout(session);
+  } catch {
+    // The session is already gone from this browser.
+  }
+}
+
+/** Called when an editor request comes back 401: the session expired or the password changed. */
+function sessionExpired() {
+  saveDraftNow();
+  clearSession();
+  authed.value = false;
+  showChange.value = false;
+  gateMode.value = "login";
+  authNotice.value = "登录已过期，请重新输入密码。没发布的内容已存为本地草稿。";
+}
+
+function handleError(e) {
+  if (e?.status === 401) {
+    sessionExpired();
+    return;
+  }
+  error.value = e?.message || "出错了";
+}
+
+async function changePassword() {
+  change.error = "";
+  change.done = "";
+  if (!change.current) {
+    change.error = "请输入当前密码";
+    return;
+  }
+  const problem = newPasswordProblem(change.next, change.again);
+  if (problem) {
+    change.error = problem;
+    return;
+  }
+  change.busy = true;
+  try {
+    useSession(await writerChangePassword(token.value, change.current, change.next));
+    Object.assign(change, { current: "", next: "", again: "", done: "已修改，其他设备需要重新登录" });
+  } catch (e) {
+    if (e.status === 401 && e.message !== "当前密码不对") {
+      sessionExpired();
+    } else {
+      change.error = e.message || "修改失败";
+    }
+  } finally {
+    change.busy = false;
+  }
 }
 
 async function loadCategories() {
@@ -115,7 +249,7 @@ async function refreshPosts() {
   try {
     posts.value = await listWebArticles(token.value);
   } catch (e) {
-    error.value = e.message;
+    handleError(e);
   }
 }
 
@@ -127,17 +261,20 @@ watch(
   () => {
     if (!authed.value) return;
     clearTimeout(draftTimer);
-    draftTimer = setTimeout(() => {
-      if (dirty.value) {
-        localStorage.setItem(
-          DRAFT_KEY,
-          JSON.stringify({ slug: editingSlug.value, form: { ...form }, at: Date.now() })
-        );
-      }
-    }, 500);
+    draftTimer = setTimeout(saveDraftNow, 500);
   },
   { deep: true }
 );
+
+function saveDraftNow() {
+  clearTimeout(draftTimer);
+  if (dirty.value) {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ slug: editingSlug.value, form: { ...form }, at: Date.now() })
+    );
+  }
+}
 
 function restoreDraft() {
   try {
@@ -185,7 +322,7 @@ async function openPost(slug) {
     clearDraft();
     mode.value = "write";
   } catch (e) {
-    error.value = e.message;
+    handleError(e);
   }
 }
 
@@ -213,7 +350,7 @@ async function publish() {
     message.value = wasNew ? "已发布" : "已更新";
     refreshPosts();
   } catch (e) {
-    error.value = e.message || "发布失败";
+    handleError(e);
   } finally {
     busy.value = false;
   }
@@ -232,7 +369,7 @@ async function removePost(post) {
     message.value = "已删除";
     refreshPosts();
   } catch (e) {
-    error.value = e.message;
+    handleError(e);
   }
 }
 
@@ -252,7 +389,7 @@ async function showPreview() {
     previewHtml.value = sanitizeHtmlDocument(html).body.innerHTML;
   } catch (e) {
     previewHtml.value = "";
-    error.value = e.message;
+    handleError(e);
   } finally {
     previewLoading.value = false;
   }
@@ -290,7 +427,7 @@ function onBeforeUnload(event) {
 onMounted(() => {
   window.addEventListener("beforeunload", onBeforeUnload);
   window.addEventListener("keydown", onWindowKeydown);
-  if (token.value) signIn(token.value);
+  checkStatus();
 });
 
 onUnmounted(() => {
@@ -304,20 +441,62 @@ onUnmounted(() => {
   <main class="container write-page">
     <section v-if="!authed" class="write-gate">
       <h1>写文章</h1>
-      <p>这里只有站长能用。输入服务器上的后台令牌（<code>BLOG_ADMIN_TOKEN</code>）后继续。</p>
-      <form class="write-gate__form" @submit.prevent="signIn()">
-        <label class="sr-only" for="admin-token">后台令牌</label>
-        <input
-          id="admin-token"
-          v-model="tokenInput"
-          type="password"
-          autocomplete="current-password"
-          placeholder="后台令牌"
-          :disabled="checking"
-        />
-        <button type="submit" :disabled="checking">{{ checking ? "验证中…" : "进入" }}</button>
-      </form>
+
+      <p v-if="gateMode === 'loading'">正在检查登录状态…</p>
+
+      <template v-else-if="gateMode === 'login'">
+        <p>这里只有站长能用。输入写作密码登录。</p>
+        <form class="write-gate__form" @submit.prevent="login">
+          <input type="text" name="username" autocomplete="username" value="writer" hidden />
+          <label class="sr-only" for="writer-password">写作密码</label>
+          <input
+            id="writer-password"
+            v-model="passwordInput"
+            type="password"
+            autocomplete="current-password"
+            placeholder="密码"
+            :disabled="checking"
+            autofocus
+          />
+          <button type="submit" :disabled="checking">{{ checking ? "登录中…" : "登录" }}</button>
+        </form>
+        <button type="button" class="write-gate__link" @click="openReset">忘记密码？</button>
+      </template>
+
+      <template v-else>
+        <p v-if="gateMode === 'setup'">
+          第一次使用：先设置一个写作密码。需要输入一次服务器上的后台令牌（<code>BLOG_ADMIN_TOKEN</code>），以后只要密码就能登录。
+        </p>
+        <p v-else>用服务器上的后台令牌（<code>BLOG_ADMIN_TOKEN</code>）重设写作密码。</p>
+        <form class="write-gate__stack" @submit.prevent="resetPassword">
+          <input type="text" name="username" autocomplete="username" value="writer" hidden />
+          <label>
+            <span>后台令牌</span>
+            <input v-model="adminTokenInput" type="password" autocomplete="off" :disabled="checking" />
+          </label>
+          <label>
+            <span>新密码</span>
+            <input
+              v-model="newPassword"
+              type="password"
+              autocomplete="new-password"
+              placeholder="至少 8 位"
+              :disabled="checking"
+            />
+          </label>
+          <label>
+            <span>再输一次</span>
+            <input v-model="newPasswordAgain" type="password" autocomplete="new-password" :disabled="checking" />
+          </label>
+          <button type="submit" :disabled="checking">{{ checking ? "保存中…" : "设置密码并登录" }}</button>
+        </form>
+        <button v-if="gateMode === 'reset'" type="button" class="write-gate__link" @click="gateMode = 'login'">
+          ← 返回登录
+        </button>
+      </template>
+
       <p v-if="authError" class="write-error" role="alert">{{ authError }}</p>
+      <p v-else-if="authNotice" class="write-notice" role="status">{{ authNotice }}</p>
     </section>
 
     <div v-else class="write-layout">
@@ -334,7 +513,19 @@ onUnmounted(() => {
             <button type="button" class="write-side__delete" title="删除" @click="removePost(post)">删除</button>
           </li>
         </ul>
-        <button type="button" class="write-side__signout" @click="signOut">退出</button>
+        <div class="write-side__account">
+          <button type="button" class="write-side__signout" @click="showChange = !showChange">修改密码</button>
+          <button type="button" class="write-side__signout" @click="signOut">退出</button>
+        </div>
+        <form v-if="showChange" class="write-side__change" @submit.prevent="changePassword">
+          <input type="text" name="username" autocomplete="username" value="writer" hidden />
+          <input v-model="change.current" type="password" autocomplete="current-password" placeholder="当前密码" />
+          <input v-model="change.next" type="password" autocomplete="new-password" placeholder="新密码（至少 8 位）" />
+          <input v-model="change.again" type="password" autocomplete="new-password" placeholder="再输一次" />
+          <button type="submit" :disabled="change.busy">{{ change.busy ? "保存中…" : "保存新密码" }}</button>
+          <p v-if="change.error" class="write-error">{{ change.error }}</p>
+          <p v-else-if="change.done" class="write-notice">{{ change.done }}</p>
+        </form>
       </aside>
 
       <section class="write-main">
@@ -481,6 +672,71 @@ onUnmounted(() => {
   cursor: default;
 }
 
+.write-gate__link {
+  margin-top: 14px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.write-gate__link:hover {
+  color: var(--ink);
+}
+
+.write-gate__stack {
+  margin-top: 24px;
+  display: grid;
+  gap: 14px;
+}
+
+.write-gate__stack label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+
+.write-gate__stack input,
+.write-side__change input {
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  outline: 0;
+  padding: 6px 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.write-gate__stack input:focus,
+.write-side__change input:focus {
+  border-bottom-color: var(--ink);
+}
+
+.write-gate__stack button {
+  justify-self: start;
+  margin-top: 6px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 7px 18px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.write-gate__stack button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.write-notice {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
 .write-error {
   color: #b42318;
   font-size: 13.5px;
@@ -585,8 +841,37 @@ onUnmounted(() => {
   color: #b42318;
 }
 
-.write-side__signout {
+.write-side__account {
   margin-top: 28px;
+  display: flex;
+  gap: 16px;
+}
+
+.write-side__change {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.write-side__change input {
+  font-size: 13px;
+}
+
+.write-side__change button {
+  justify-self: start;
+  margin-top: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  padding: 4px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.write-side__change p {
+  margin: 0;
+  font-size: 12.5px;
 }
 
 .write-side__signout:hover {
@@ -661,6 +946,8 @@ onUnmounted(() => {
   letter-spacing: -0.015em;
 }
 
+.write-gate__stack input::placeholder,
+.write-side__change input::placeholder,
 .write-title::placeholder,
 .write-meta input::placeholder,
 .write-body::placeholder {
