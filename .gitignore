@@ -12,3 +12,6 @@ blog-backend/target/
 .env.prod
 .env.local
 .env.*.local
+
+# Articles published from the browser editor live only on the server
+articles/web/
