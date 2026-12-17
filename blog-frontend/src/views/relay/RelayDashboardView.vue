@@ -410,17 +410,17 @@ onMounted(() => {
 
 <style scoped>
 .dash {
-  --primary: var(--r-primary, #1677ff);
-  --primary-dark: var(--r-primary-dark, #0958d9);
-  --text: var(--r-text, #0b1220);
-  --muted: var(--r-muted, #5b6b84);
-  --line: var(--r-line, #e6ecf5);
-  --soft: var(--r-soft, #f7f9fc);
-  --danger: var(--r-danger, #f04438);
+  --primary: var(--r-primary);
+  --primary-dark: var(--r-primary-dark);
+  --text: var(--r-text);
+  --muted: var(--r-muted);
+  --line: var(--r-line);
+  --soft: var(--r-soft);
+  --danger: var(--r-danger);
   color: var(--text);
 }
 
-.dash a {
+:where(.dash) a {
   color: inherit;
 }
 
@@ -448,10 +448,10 @@ onMounted(() => {
 .alert {
   margin: 0 0 16px;
   padding: 11px 14px;
-  border: 1px solid #ffd4d0;
-  border-radius: 10px;
-  background: #fff4f2;
-  color: #c8362c;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--danger);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -461,9 +461,9 @@ onMounted(() => {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   margin-bottom: 16px;
-  border: 1px solid #ebedf0;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -474,12 +474,12 @@ onMounted(() => {
   padding: 14px 20px;
   border: 0;
   border-radius: 0;
-  background: #ffffff;
+  background: var(--bg);
   box-shadow: none;
 }
 
 .stat-card + .stat-card {
-  border-left: 1px solid #eff0f2;
+  border-left: 1px solid var(--line);
 }
 
 .stat-card__label {
@@ -497,14 +497,14 @@ onMounted(() => {
 
 .stat-card__hint {
   font-size: 11.5px;
-  color: #98a2b3;
+  color: var(--muted-2);
 }
 
 .skeleton {
   display: inline-block;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(90deg, #eef2f8 25%, #f7f9fc 50%, #eef2f8 75%);
+  background: none;
   background-size: 200% 100%;
   animation: shimmer 1.2s ease-in-out infinite;
 }
@@ -524,9 +524,9 @@ onMounted(() => {
 
 .card {
   padding: 20px;
-  border: 1px solid #ebedf0;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
   box-shadow: none;
 }
 
@@ -574,12 +574,12 @@ onMounted(() => {
 }
 
 .chart-grid text {
-  fill: #9aa8bf;
+  fill: var(--muted-2);
   font-size: 11px;
 }
 
 .chart-track {
-  fill: #f2f6fc;
+  fill: var(--bg-subtle);
 }
 
 .chart-bar {
@@ -592,13 +592,13 @@ onMounted(() => {
 }
 
 .chart-value {
-  fill: #44506b;
+  fill: var(--muted);
   font-size: 11px;
   font-weight: 600;
 }
 
 .chart-label {
-  fill: #8a97ad;
+  fill: var(--muted-2);
   font-size: 11px;
 }
 
@@ -606,7 +606,7 @@ onMounted(() => {
   padding: 48px 16px;
   border-radius: 0;
   background: transparent;
-  color: #98a2b3;
+  color: var(--muted-2);
   font-size: 13px;
   text-align: center;
 }
@@ -643,8 +643,8 @@ table {
 
 th {
   padding: 10px 16px;
-  background: #fafafa;
-  border-bottom: 1px solid #eff0f2;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
@@ -662,7 +662,7 @@ th:last-child {
 
 td {
   padding: 13px 16px;
-  border-bottom: 1px solid #f2f2f2;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -698,7 +698,7 @@ td.cost {
   gap: 8px;
   padding: 8px 8px 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--soft);
 }
 
@@ -708,7 +708,7 @@ td.cost {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--text);
 }
@@ -719,7 +719,7 @@ td.cost {
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--bg);
   color: var(--text);
   font-size: 12.5px;
   font-weight: 600;
@@ -752,8 +752,8 @@ td.cost {
   height: 38px;
   padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #ffffff;
+  border-radius: 6px;
+  background: var(--bg);
   color: var(--text);
   font-size: 13.5px;
   font-weight: 600;
@@ -768,13 +768,13 @@ td.cost {
 .btn--primary {
   border-color: var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .btn--primary:hover {
   border-color: var(--primary-dark);
   background: var(--primary-dark);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 @media (max-width: 1180px) {
@@ -788,7 +788,7 @@ td.cost {
 
   .stat-card:nth-child(3),
   .stat-card:nth-child(4) {
-    border-top: 1px solid #eff0f2;
+    border-top: 1px solid var(--line);
   }
 }
 

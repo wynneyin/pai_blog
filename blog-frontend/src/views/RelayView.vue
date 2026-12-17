@@ -26,24 +26,8 @@ const FALLBACK_STEPS = [
   { title: "监控", desc: "通过实时分析跟踪用量、成本和性能" }
 ];
 
-const FEATURE_ICONS = [
-  "M13 2 4.5 13.5H11l-1 8.5L19.5 10H13V2Z",
-  "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z",
-  "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c3 2.5 4.5 5.5 4.5 9S15 18.5 12 21m0-18c-3 2.5-4.5 5.5-4.5 9S9 18.5 12 21M3.5 12h17",
-  "m8 8-4 4 4 4m8-8 4 4-4 4m-4-9-4 10",
-  "M4 18a8 8 0 1 1 16 0M12 14l4-4",
-  "M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6M9 12h6",
-  "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 9a6 6 0 0 1 12 0m1-14a3 3 0 0 1 0 6m1.5 8a5.5 5.5 0 0 0-2.5-4.6",
-  "M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4"
-];
 
-const STEP_ICONS = [
-  "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-3c0-.4 0-.8-.1-1.2l2-1.6-2-3.4-2.3.9a8 8 0 0 0-2-1.2L15.2 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.6a8 8 0 0 0 0 2.4l-2 1.6 2 3.4 2.3-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.3.9 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",
-  "M9 3v6m6-6v6M6 9h12v2a6 6 0 0 1-12 0V9Zm6 8v4",
-  "M4 20h16M7 16V9m5 7V5m5 11v-5"
-];
 
-const BENTO_CHIPS = ["OpenAI", "Claude", "Gemini", "DeepSeek", "Qwen", "Llama"];
 
 const RESPONSE_SAMPLE = `{
   "id": "chatcmpl-9x2k",
@@ -134,7 +118,6 @@ const apps = computed(() => {
     .filter((item) => item && item !== "更多");
 });
 
-const heroApps = computed(() => apps.value.slice(0, 2));
 
 const features = computed(() => {
   const raw = catalog.value?.features;
@@ -162,8 +145,6 @@ const steps = computed(() => {
   }));
 });
 
-const mainFeatures = computed(() => features.value.slice(0, 4));
-const minorFeatures = computed(() => features.value.slice(4));
 
 async function load(force = false) {
   loading.value = true;
@@ -209,12 +190,10 @@ onMounted(() => load());
       <section class="r-hero-wrap">
         <div class="r-hero">
           <div class="r-hero__body">
-            <span class="relay-badge">
-              {{ catalog?.hero?.badge || "人工智能应用基座" }}
-            </span>
+            <p class="relay-eyebrow">{{ catalog?.hero?.badge || "人工智能应用基座" }}</p>
             <h1>
               {{ catalog?.hero?.title || "统一 API 网关，服务于" }}<br />
-              <span class="relay-grad">{{ catalog?.hero?.accent || "海量 AI 模型" }}</span>
+              <span class="relay-accent">{{ catalog?.hero?.accent || "海量 AI 模型" }}</span>
             </h1>
             <p class="r-hero__lead">
               {{
@@ -224,89 +203,16 @@ onMounted(() => load());
               }}
             </p>
             <div class="r-hero__actions">
-              <router-link class="r-btn" to="/relay/sign-up">
-                开始使用
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-              </router-link>
-              <router-link class="r-btn r-btn--ghost" to="/relay/pricing">
-                查看定价
-              </router-link>
-              <router-link class="r-btn r-btn--ghost" to="/relay/docs">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z" />
-                  <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
-                </svg>
-                文档
-              </router-link>
+              <router-link class="r-btn" to="/relay/sign-up">开始使用</router-link>
+              <router-link class="r-btn r-btn--ghost" to="/relay/pricing">查看定价</router-link>
+              <router-link class="r-text-link" to="/relay/docs">接入文档 →</router-link>
             </div>
-            <div class="relay-apps">
-              <p class="relay-apps__label">常用应用支持</p>
-              <p class="relay-apps__hint">支持一键配置并完美适配 NewAPI 多协议配置</p>
-              <div class="relay-apps__list">
-                <span
-                  v-for="(app, index) in heroApps"
-                  :key="app"
-                  class="relay-apps__item"
-                >
-                  <svg
-                    v-if="index === 0"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <g fill="#ef5b6b">
-                      <circle cx="12" cy="5.8" r="3.1" />
-                      <circle cx="17.4" cy="9.7" r="3.1" />
-                      <circle cx="15.4" cy="16" r="3.1" />
-                      <circle cx="8.6" cy="16" r="3.1" />
-                      <circle cx="6.6" cy="9.7" r="3.1" />
-                    </g>
-                    <circle cx="12" cy="11.9" r="2.2" fill="#f9c74f" />
-                  </svg>
-                  <svg
-                    v-else
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <rect x="2" y="2" width="20" height="20" rx="6" fill="#f5b722" />
-                    <path
-                      d="M7 9.5h7m0 0-2.2-2.2M14 9.5l-2.2 2.2M17 14.5H10m0 0 2.2-2.2M10 14.5l2.2 2.2"
-                      fill="none"
-                      stroke="#fff"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  {{ app }}
-                </span>
-                <router-link to="/relay/docs" class="relay-apps__item">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="5" cy="12" r="1.6" fill="#a3a3a3" />
-                    <circle cx="12" cy="12" r="1.6" fill="#a3a3a3" />
-                    <circle cx="19" cy="12" r="1.6" fill="#a3a3a3" />
-                  </svg>
-                  更多
-                </router-link>
-              </div>
-            </div>
+            <p v-if="apps.length" class="r-apps">
+              <span>常用应用</span>
+              <template v-for="(app, index) in apps" :key="app">
+                <span v-if="index" class="r-apps__sep" aria-hidden="true">·</span>{{ app }}
+              </template>
+            </p>
           </div>
 
           <div class="relay-codecard">
@@ -325,24 +231,14 @@ onMounted(() => load());
                   {{ sample.label || `示例 ${index + 1}` }}
                 </button>
               </div>
-              <span class="relay-codecard__live">200 OK</span>
-            </div>
-
-            <div class="relay-codecard__endpoint">
-              <span class="relay-codecard__method">POST</span>
-              <span>/v1/chat/completions</span>
+              <span class="relay-codecard__endpoint">POST /v1/chat/completions</span>
             </div>
 
             <div class="relay-codecard__body">
-              <p class="relay-codecard__label">REQUEST</p>
+              <p class="relay-codecard__label">请求</p>
               <pre><code v-html="highlightedCode"></code></pre>
-              <p class="relay-codecard__label">RESPONSE</p>
+              <p class="relay-codecard__label">响应</p>
               <pre><code v-html="highlightedResponse"></code></pre>
-            </div>
-
-            <div class="relay-codecard__footer">
-              <span>168 MS &middot; 31 TOKENS &middot; COST &yen;0.0009</span>
-              <span>STREAM &middot; SSE</span>
             </div>
           </div>
         </div>
@@ -356,129 +252,35 @@ onMounted(() => load());
       </section>
 
       <section class="r-section">
-        <p class="relay-eyebrow">核心功能</p>
-        <h2>为开发者打造，<br />为规模而设计</h2>
-
-        <div class="relay-bento">
-          <article
-            v-for="(feature, index) in mainFeatures"
-            :key="`${feature.title}-${index}`"
-            class="bento-item"
-            :class="{
-              'bento-item--lead': index === 0 && mainFeatures.length === 4,
-              'bento-item--tail': index === 1 && mainFeatures.length === 4,
-              'bento-item--pre': index === 2 && mainFeatures.length === 4,
-              'bento-item--wide': index === 3 && mainFeatures.length === 4
-            }"
-          >
-            <span class="bento-item__num">{{ pad(index) }}</span>
-            <h3 class="bento-item__title">{{ feature.title }}</h3>
-            <p class="bento-item__desc">{{ feature.desc }}</p>
-
-            <div v-if="index === 0" class="bento-item__chips">
-              <span v-for="chip in BENTO_CHIPS" :key="chip">{{ chip }}</span>
-            </div>
-            <span v-else-if="index === 1" class="bento-item__art" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m5 12 4 4 10-10" />
-              </svg>
-            </span>
-            <ul v-else-if="index === 2" class="bento-list">
-              <li><span>1</span>负载均衡</li>
-              <li><span>2</span>速率限制</li>
-              <li><span>3</span>成本跟踪</li>
-            </ul>
-            <div v-else-if="index === 3" class="bento-item__chips">
-              <span>API / SDK</span>
-              <span>CLI / Docs</span>
-              <span>兼容多协议</span>
-            </div>
-          </article>
-        </div>
-
-        <div v-if="minorFeatures.length" class="relay-minor">
-          <article
-            v-for="(feature, index) in minorFeatures"
-            :key="`${feature.title}-${index}`"
-            class="minor-item"
-          >
-            <span class="minor-item__icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path :d="FEATURE_ICONS[(index + 4) % FEATURE_ICONS.length]" />
-              </svg>
-            </span>
+        <h2 class="r-section__title">为什么用它</h2>
+        <ol class="r-features">
+          <li v-for="(feature, index) in features" :key="`${feature.title}-${index}`">
+            <span class="r-features__num">{{ pad(index) }}</span>
             <h3>{{ feature.title }}</h3>
             <p>{{ feature.desc }}</p>
-          </article>
-        </div>
+          </li>
+        </ol>
       </section>
 
-      <section class="r-section r-section--tight">
-        <div class="r-section__head--center">
-          <p class="relay-eyebrow">工作流程</p>
-          <h2>三步快速上手</h2>
-        </div>
-        <div class="relay-steps">
-          <div v-for="(step, index) in steps" :key="`${step.title}-${index}`" class="step">
-            <span class="step__num" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path :d="STEP_ICONS[index % STEP_ICONS.length]" />
-              </svg>
-              <span class="step__badge">{{ index + 1 }}</span>
-            </span>
-            <h3>{{ step.title }}</h3>
-            <p>{{ step.desc }}</p>
-          </div>
-        </div>
+      <section class="r-section">
+        <h2 class="r-section__title">三步上手</h2>
+        <ol class="r-steps">
+          <li v-for="(step, index) in steps" :key="`${step.title}-${index}`">
+            <span class="r-steps__num">{{ index + 1 }}</span>
+            <div>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.desc }}</p>
+            </div>
+          </li>
+        </ol>
       </section>
 
-      <section class="r-section r-section--tight r-section--cta">
-        <div class="r-cta">
-          <h2>
-            准备好简化<br />
-            <span class="relay-grad">你的 AI 集成了吗？</span>
-          </h2>
-          <p>部署你自己的网关，并通过已配置的上游服务开始转发请求。</p>
-          <div class="r-cta__actions">
-            <router-link class="r-btn" to="/relay/sign-up">
-              开始使用
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </router-link>
-            <router-link class="r-btn r-btn--ghost" to="/relay/pricing">
-              查看定价
-            </router-link>
-          </div>
+      <section class="r-section r-cta">
+        <h2>准备好简化你的 AI 集成了吗？</h2>
+        <p>注册后创建 API 令牌，把 SDK 的 base_url 换成本站地址即可。</p>
+        <div class="r-cta__actions">
+          <router-link class="r-btn" to="/relay/sign-up">开始使用</router-link>
+          <router-link class="r-btn r-btn--ghost" to="/relay/pricing">查看定价</router-link>
         </div>
       </section>
     </template>

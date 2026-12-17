@@ -85,35 +85,15 @@ onMounted(() => load());
     </div>
 
     <section class="shop-hero">
-      <div>
-        <p class="shop-kicker">Relay credits</p>
-        <h1>中转额度 · 确认到账</h1>
-        <p class="shop-hero__sub">
-          购买 API 中转额度，管理员确认收款后自动充入中转站账户，全模型通用、按量扣费。
-        </p>
-      </div>
-      <div class="shop-hero__stats">
-        <div class="shop-stat">
-          <strong>{{ categories.length }}</strong>
-          <span>商品分类</span>
-        </div>
-        <div class="shop-stat">
-          <strong>{{ products.length }}</strong>
-          <span>在售额度包</span>
-        </div>
-        <div class="shop-stat">
-          <strong>7×24</strong>
-          <span>在线下单</span>
-        </div>
-      </div>
+      <h1>中转额度</h1>
+      <p class="shop-hero__sub">
+        购买 API 中转额度，管理员确认收款后自动充入中转站账户，全模型通用、按量扣费。
+      </p>
     </section>
 
     <div class="shop-layout">
-      <aside class="shop-panel shop-rail">
-        <div class="shop-panel__head">
-          <p class="shop-kicker">Categories</p>
-          <h2 class="shop-panel__title">商品分类</h2>
-        </div>
+      <aside class="shop-rail">
+        <h2 class="shop-rail__title">分类</h2>
         <ul class="shop-rail__list">
           <li>
             <button
@@ -141,14 +121,13 @@ onMounted(() => load());
         <p v-if="!loading && !error" class="shop-rail__blurb">{{ activeBlurb }}</p>
       </aside>
 
-      <section class="shop-panel">
-        <div class="shop-panel__head">
-          <p class="shop-kicker">Catalog</p>
-          <h2 class="shop-panel__title">商品目录</h2>
-        </div>
+      <section class="shop-catalog">
         <div class="shop-toolbar">
           <label class="shop-search">
-            <span aria-hidden="true">⌕</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7" />
+              <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
             <input v-model="keyword" type="search" placeholder="搜索商品名称或关键词" />
           </label>
           <span class="shop-count">共 {{ visibleProducts.length }} 件</span>
@@ -156,7 +135,7 @@ onMounted(() => load());
 
         <p v-if="loading" class="shop-empty">正在加载商品目录…</p>
         <div v-else-if="error" class="shop-empty">
-          <p class="shop-error" style="margin: 0 0 12px">{{ error }}</p>
+          <p class="shop-error">{{ error }}</p>
           <button class="shop-btn" type="button" @click="load(true)">重新加载</button>
         </div>
         <div v-else-if="visibleProducts.length" class="shop-grid">

@@ -239,30 +239,29 @@ onMounted(boot);
 
 <style scoped>
 .rc-page {
-  --primary: var(--r-primary, #3ea4ec);
-  --primary-dark: var(--r-primary-dark, #2f92dd);
-  --text: var(--r-text, #0a0a0a);
-  --muted: var(--r-muted, #7e7f80);
-  --line: #ececec;
-  --soft: #fafafa;
-  --danger: var(--r-danger, #f04438);
-  --success: var(--r-success, #12b76a);
-  --radius: 12px;
+  --primary: var(--r-primary);
+  --primary-dark: var(--r-primary-dark);
+  --text: var(--r-text);
+  --muted: var(--r-muted);
+  --line: var(--r-line);
+  --soft: var(--r-soft);
+  --danger: var(--r-danger);
+  --success: var(--r-success);
+  --radius: 8px;
   min-height: 100vh;
-  padding: 64px 0 0;
-  background: #ffffff;
+  padding: 60px 0 0;
+  background: var(--bg);
   color: var(--text);
-  font-family: "Inter", "DM Sans", "Noto Sans SC", "PingFang SC", system-ui,
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-.rc-page a {
+:where(.rc-page) a {
   color: inherit;
 }
 
 .rc-page button {
-  font-family: inherit;
+  font-family: var(--font-sans);
 }
 
 .rc-wrap {
@@ -277,22 +276,22 @@ onMounted(boot);
 
 .rc-sidebar {
   position: sticky;
-  top: 64px;
+  top: 60px;
   align-self: start;
-  height: calc(100vh - 64px);
+  height: calc(100vh - 60px);
   overflow-y: auto;
   padding: 14px 8px;
   border: 0;
-  border-right: 1px solid #ececec;
+  border-right: 1px solid var(--line);
   border-radius: 0;
-  background: #ffffff;
+  background: var(--bg);
   box-shadow: none;
 }
 
 .rc-group {
   display: block;
   padding: 14px 10px 6px;
-  color: #98a2b3;
+  color: var(--muted-2);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -313,7 +312,7 @@ onMounted(boot);
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #44506b;
+  color: var(--muted);
   font-size: 13.5px;
   font-weight: 500;
   text-align: left;
@@ -334,13 +333,13 @@ onMounted(boot);
 }
 
 .rc-link--active {
-  background: #eaf4ff;
+  background: var(--bg-subtle);
   color: var(--primary);
   font-weight: 500;
 }
 
 .rc-link--danger:hover {
-  background: #fff1f0;
+  background: var(--bg-subtle);
   color: var(--danger);
 }
 
@@ -364,10 +363,10 @@ onMounted(boot);
 .rc-alert {
   margin: 0 0 16px;
   padding: 11px 14px;
-  border: 1px solid #ffd4d0;
-  border-radius: 10px;
-  background: #fff4f2;
-  color: #c8362c;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--danger);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -395,7 +394,7 @@ onMounted(boot);
 .rc-spinner {
   width: 26px;
   height: 26px;
-  border: 3px solid #dbe6f7;
+  border: 3px solid var(--line);
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: rc-spin 0.8s linear infinite;
@@ -411,10 +410,10 @@ onMounted(boot);
   width: min(420px, 100%);
   padding: 28px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #ffffff;
+  border-radius: 8px;
+  background: var(--bg);
   text-align: center;
-  box-shadow: 0 12px 40px rgba(23, 58, 110, 0.08);
+  box-shadow: none;
 }
 
 .rc-gate__card h1 {
@@ -433,8 +432,8 @@ onMounted(boot);
   height: 38px;
   padding: 0 18px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #ffffff;
+  border-radius: 6px;
+  background: var(--bg);
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
@@ -444,11 +443,11 @@ onMounted(boot);
 .rc-btn--primary {
   border-color: var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .rc-btn:hover {
-  border-color: #c9d7ea;
+  border-color: var(--line-strong);
 }
 
 .rc-btn--primary:hover {
@@ -458,7 +457,7 @@ onMounted(boot);
 
 @media (max-width: 900px) {
   .rc-page {
-    padding-top: 74px;
+    padding-top: 60px;
   }
 
   .rc-wrap {
@@ -469,14 +468,16 @@ onMounted(boot);
 
   .rc-sidebar {
     position: sticky;
-    top: 64px;
+    top: 60px;
     z-index: 20;
     height: auto;
     overflow: visible;
-    padding: 8px;
-    border: 1px solid #ececec;
-    border-radius: 12px;
-    background: #ffffff;
+    margin: 0 -12px;
+    padding: 4px 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--bg);
   }
 
   .rc-group {
@@ -492,7 +493,7 @@ onMounted(boot);
     padding: 2px 8px 4px;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, var(--ink) calc(100% - 24px), transparent);
   }
 
   .rc-menu::-webkit-scrollbar {
@@ -506,8 +507,8 @@ onMounted(boot);
   .rc-link {
     flex: none;
     width: auto;
-    padding: 7px 11px;
-    border-radius: 999px;
+    padding: 8px 10px;
+    border-radius: 6px;
     font-size: 13px;
     scroll-snap-align: start;
   }

@@ -38,7 +38,6 @@ onMounted(() => load());
 <template>
   <main>
     <header class="relay-pagehead">
-      <p class="relay-eyebrow">充值定价</p>
       <h1>按需充值，额度长期有效</h1>
       <p class="relay-pagehead__sub">
         充值额度全模型通用，按实际调用量扣费，用多少扣多少。
@@ -47,7 +46,7 @@ onMounted(() => load());
 
     <section v-if="loading" class="r-section r-section--pricing" aria-busy="true">
       <div class="relay-pricing">
-        <div v-for="n in 4" :key="n" class="r-skeleton" style="height: 360px"></div>
+        <div v-for="n in 4" :key="n" class="r-skeleton" style="height: 280px"></div>
       </div>
     </section>
 
@@ -78,20 +77,7 @@ onMounted(() => load());
               实付 &yen;{{ plan.price }}，到账 &yen;{{ plan.credit }}
             </p>
             <ul v-if="Array.isArray(plan.perks)">
-              <li v-for="perk in plan.perks" :key="perk">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m5 12 4 4 10-10" />
-                </svg>
-                <span>{{ perk }}</span>
-              </li>
+              <li v-for="perk in plan.perks" :key="perk">{{ perk }}</li>
             </ul>
             <router-link class="r-btn r-btn--block" :to="planLink(plan)">
               立即充值
@@ -101,10 +87,7 @@ onMounted(() => load());
         <p v-else class="r-state">暂时没有可用的充值档位。</p>
 
         <div v-if="faqs.length" class="relay-faq-block">
-          <div class="r-section__head--center">
-            <p class="relay-eyebrow">FAQ</p>
-            <h2>常见问题</h2>
-          </div>
+          <h2 class="r-section__title">常见问题</h2>
           <div class="relay-faq">
             <details v-for="item in faqs" :key="item.q">
               <summary>{{ item.q }}</summary>

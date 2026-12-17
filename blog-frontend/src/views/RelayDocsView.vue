@@ -81,7 +81,7 @@ onMounted(() => load());
 
 <template>
   <main class="relay-docs">
-    <header class="relay-pagehead" style="padding-bottom: 30px">
+    <header class="relay-pagehead">
       <h1>接入文档</h1>
       <p class="relay-pagehead__sub">
         兼容 OpenAI 接口协议，三步完成接入，无需改动现有代码结构。
@@ -109,11 +109,11 @@ onMounted(() => load());
       </p>
       <div class="baseurl">
         <code>{{ baseUrl }}</code>
-        <button class="r-btn r-btn--soft" type="button" @click="copyBaseUrl">
+        <button class="r-btn r-btn--ghost" type="button" @click="copyBaseUrl">
           {{ copied ? "已复制" : "复制地址" }}
         </button>
       </div>
-      <p class="docs-block__sub" style="margin: 14px 0 0; font-size: 12.5px">
+      <p class="docs-block__note">
         在 OpenAI SDK 中把 api_key 填成控制台创建的令牌，即可直接调用。
       </p>
     </section>
@@ -122,7 +122,7 @@ onMounted(() => load());
       <h2 class="docs-block__title">代码示例</h2>
       <p class="docs-block__sub">选择你熟悉的语言，替换令牌后即可运行。</p>
 
-      <div v-if="loading" class="r-skeleton" style="height: 220px; border-radius: 14px"></div>
+      <div v-if="loading" class="r-skeleton" style="height: 220px"></div>
 
       <template v-else-if="samples.length">
         <div class="docs-codecard">

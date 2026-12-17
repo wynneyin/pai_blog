@@ -73,7 +73,6 @@ onMounted(() => {
 <template>
   <main class="shop-main">
     <header class="shop-page-head">
-      <p class="shop-kicker">Admin</p>
       <h1>订单后台</h1>
       <p>
         输入管理员令牌后查看订单、确认收款与发货。中转额度订单确认收款后会自动给买家账户充值；
@@ -105,7 +104,7 @@ onMounted(() => {
       >
         {{ item.label }}
       </button>
-      <span v-if="loaded" class="shop-count" style="align-self: center">
+      <span v-if="loaded" class="shop-count">
         共 {{ total }} 单
       </span>
     </div>

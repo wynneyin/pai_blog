@@ -127,7 +127,6 @@ function formatCents(value) {
 <template>
   <main class="shop-main">
     <header class="shop-page-head">
-      <p class="shop-kicker">Orders</p>
       <h1>订单查询</h1>
       <p>输入下单后生成的订单号和查询凭证，查看支付状态与商品信息。</p>
     </header>
@@ -166,7 +165,7 @@ function formatCents(value) {
       没有找到该订单，请核对订单号和查询凭证是否正确。
     </p>
 
-    <section v-if="result" class="shop-panel shop-result" aria-live="polite">
+    <section v-if="result" class="shop-result" aria-live="polite">
       <div class="shop-result__head">
         <p class="shop-result__no">{{ result.orderNo }}</p>
         <span class="shop-status" :class="`shop-status--${result.status}`">
@@ -258,7 +257,7 @@ function formatCents(value) {
         </a>
         <p v-if="paymentTip" class="shop-hint">{{ paymentTip }}</p>
       </div>
-      <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px">
+      <div class="shop-result__actions">
         <button
           class="shop-btn shop-btn--ghost"
           type="button"
@@ -286,10 +285,10 @@ function formatCents(value) {
           联系{{ supportLabel }}确认
         </a>
       </div>
-      <p v-if="result.status === 'pending' && !selfPay && !supportUrl" class="shop-hint" style="margin-top: 10px">
+      <p v-if="result.status === 'pending' && !selfPay && !supportUrl" class="shop-hint">
         完成转账后，请携带订单号联系管理员确认到账。
       </p>
-      <p v-if="result.relayPlanId" class="shop-hint" style="margin-top: 10px">
+      <p v-if="result.relayPlanId" class="shop-hint">
         管理员确认收款后额度会自动充入中转站账户；如已付款但未到账，请携带订单号联系管理员。
       </p>
     </section>

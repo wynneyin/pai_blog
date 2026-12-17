@@ -237,7 +237,8 @@ onMounted(async () => {
             <li v-for="perk in plan.perks" :key="perk">{{ perk }}</li>
           </ul>
           <button
-            class="btn btn--primary btn--block"
+            class="btn btn--block"
+            :class="{ 'btn--primary': plan.hot }"
             type="button"
             :disabled="!!creatingPlan"
             @click="startTopup(plan)"
@@ -379,18 +380,18 @@ onMounted(async () => {
 
 <style scoped>
 .topup {
-  --primary: var(--r-primary, #1677ff);
-  --primary-dark: var(--r-primary-dark, #0958d9);
-  --text: var(--r-text, #0b1220);
-  --muted: var(--r-muted, #5b6b84);
-  --line: var(--r-line, #e6ecf5);
-  --soft: var(--r-soft, #f7f9fc);
-  --danger: var(--r-danger, #f04438);
-  --success: var(--r-success, #12b76a);
+  --primary: var(--r-primary);
+  --primary-dark: var(--r-primary-dark);
+  --text: var(--r-text);
+  --muted: var(--r-muted);
+  --line: var(--r-line);
+  --soft: var(--r-soft);
+  --danger: var(--r-danger);
+  --success: var(--r-success);
   color: var(--text);
 }
 
-.topup a {
+:where(.topup) a {
   color: inherit;
 }
 
@@ -422,9 +423,9 @@ onMounted(async () => {
   align-items: flex-end;
   gap: 2px;
   padding: 8px 16px;
-  border: 1px solid #ebedf0;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
 }
 
 .balance span {
@@ -434,17 +435,17 @@ onMounted(async () => {
 
 .balance strong {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .success {
   margin: 0 0 16px;
   padding: 11px 14px;
-  border: 1px solid #b7ebd2;
-  border-radius: 10px;
-  background: #ecfdf3;
-  color: #0a8f53;
+  border: 1px solid var(--ok);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--ok);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -452,10 +453,10 @@ onMounted(async () => {
 .alert {
   margin: 0 0 16px;
   padding: 11px 14px;
-  border: 1px solid #ffd4d0;
-  border-radius: 10px;
-  background: #fff4f2;
-  color: #c8362c;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--danger);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -478,8 +479,8 @@ onMounted(async () => {
 
 .section-head h2 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .section-head span {
@@ -490,71 +491,68 @@ onMounted(async () => {
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .plan {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 6px 22px rgba(23, 58, 110, 0.04);
-  transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+  gap: 6px;
+  padding: 22px 20px 20px;
+  border-left: 1px solid var(--line);
 }
 
-.plan:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 34px rgba(23, 58, 110, 0.08);
+.plan:first-child {
+  border-left: 0;
+  padding-left: 0;
 }
 
-.plan--hot {
-  border-color: #9dc5ff;
-  box-shadow: 0 10px 30px rgba(22, 119, 255, 0.12);
+.plan:last-child {
+  padding-right: 0;
 }
 
 .plan__badge {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
+  top: 24px;
+  right: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.plan:last-child .plan__badge {
+  right: 0;
 }
 
 .plan__name {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .plan__price {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  margin: 6px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .plan__price span {
   margin-right: 2px;
-  font-size: 18px;
-  font-weight: 700;
-  vertical-align: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  vertical-align: 6px;
 }
 
 .plan__credit {
   margin: 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--primary);
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
 .plan__bonus {
@@ -565,37 +563,29 @@ onMounted(async () => {
 
 .plan__perks {
   flex: 1;
-  margin: 6px 0 10px;
+  margin: 8px 0 14px;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .plan__perks li {
-  position: relative;
-  padding-left: 16px;
   font-size: 12.5px;
   color: var(--muted);
 }
 
 .plan__perks li::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 6px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #9dc5ff;
+  content: "— ";
+  color: var(--muted-2);
 }
 
 .card {
   padding: 20px;
-  border: 1px solid #ebedf0;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
   box-shadow: none;
 }
 
@@ -634,7 +624,7 @@ onMounted(async () => {
   gap: 14px 20px;
   margin: 0 0 18px;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--soft);
 }
 
@@ -671,33 +661,33 @@ onMounted(async () => {
   flex: 1;
   height: 40px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #ffffff;
+  border-radius: 6px;
+  background: var(--bg);
   color: var(--muted);
   font-size: 13.5px;
   font-weight: 600;
-  font-family: inherit;
+  font-family: var(--font-sans);
   cursor: pointer;
   transition: border-color 0.16s, color 0.16s, background 0.16s;
 }
 
 .method:hover {
-  border-color: #9dc5ff;
+  border-color: var(--ink);
   color: var(--primary);
 }
 
 .method--active {
   border-color: var(--primary);
-  background: #eaf2ff;
+  background: var(--bg-subtle);
   color: var(--primary);
 }
 
 .pay-done {
   margin: 0;
   padding: 14px;
-  border-radius: 10px;
-  background: #ecfdf3;
-  color: #0a8f53;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--ok);
   font-size: 13.5px;
   font-weight: 600;
   text-align: center;
@@ -716,12 +706,12 @@ onMounted(async () => {
   height: 38px;
   padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #ffffff;
+  border-radius: 6px;
+  background: var(--bg);
   color: var(--text);
   font-size: 13.5px;
   font-weight: 600;
-  font-family: inherit;
+  font-family: var(--font-sans);
   cursor: pointer;
   transition: border-color 0.16s, background 0.16s, color 0.16s;
 }
@@ -734,13 +724,13 @@ onMounted(async () => {
 .btn--primary {
   border-color: var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .btn--primary:hover:not(:disabled) {
   border-color: var(--primary-dark);
   background: var(--primary-dark);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .btn--block {
@@ -763,7 +753,7 @@ onMounted(async () => {
   padding: 48px 16px;
   border-radius: 0;
   background: transparent;
-  color: #98a2b3;
+  color: var(--muted-2);
   font-size: 13px;
   text-align: center;
 }
@@ -773,7 +763,7 @@ onMounted(async () => {
 }
 
 .placeholder--error {
-  color: #c8362c;
+  color: var(--danger);
 }
 
 .table-wrap {
@@ -789,8 +779,8 @@ table {
 
 th {
   padding: 10px 16px;
-  background: #fafafa;
-  border-bottom: 1px solid #eff0f2;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
@@ -808,7 +798,7 @@ th:last-child {
 
 td {
   padding: 13px 16px;
-  border-bottom: 1px solid #f2f2f2;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -818,7 +808,7 @@ tbody tr:last-child td {
 }
 
 .mono {
-  font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
 }
 
@@ -827,33 +817,55 @@ tbody tr:last-child td {
   align-items: center;
   height: 24px;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
 }
 
 .badge--pending {
-  background: #fff7e6;
-  color: #b25e09;
+  background: var(--line);
+  color: var(--warn);
 }
 
 .badge--paid {
-  background: #eafaf2;
-  color: #0a8f53;
+  background: var(--line);
+  color: var(--ok);
 }
 
 .badge--cancelled {
-  background: #f1f3f7;
-  color: #8a97ad;
+  background: var(--bg-subtle);
+  color: var(--muted-2);
 }
 
 .muted {
-  color: #9aa8bf;
+  color: var(--muted-2);
 }
 
 @media (max-width: 1100px) {
   .plan-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan,
+  .plan:last-child {
+    padding: 22px 20px 20px;
+  }
+
+  .plan:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .plan:nth-child(even) {
+    padding-right: 0;
+  }
+
+  .plan:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .plan:nth-child(even) .plan__badge {
+    right: 0;
   }
 }
 
@@ -869,6 +881,22 @@ tbody tr:last-child td {
 
   .plan-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan,
+  .plan:nth-child(even),
+  .plan:last-child {
+    padding: 20px 0;
+    border-left: 0;
+  }
+
+  .plan + .plan {
+    border-top: 1px solid var(--line);
+  }
+
+  .plan .plan__badge,
+  .plan:nth-child(even) .plan__badge {
+    right: 0;
   }
 
   .pay-facts {

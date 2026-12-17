@@ -177,7 +177,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       <template v-if="step === 'form'">
         <header class="shop-dialog__head">
           <div>
-            <p class="shop-kicker">Checkout</p>
             <h2 id="shop-order-title">确认订单</h2>
           </div>
           <button class="shop-dialog__close" type="button" aria-label="关闭" @click="close">×</button>
@@ -238,7 +237,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       <template v-else>
         <header class="shop-dialog__head">
           <div>
-            <p class="shop-kicker">Payment</p>
             <h2 id="shop-order-title">确认付款</h2>
           </div>
           <button class="shop-dialog__close" type="button" aria-label="关闭" @click="close">×</button>
@@ -374,12 +372,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 <style scoped>
 .shop-field__hint {
   margin: -4px 0 0;
-  color: #7b8494;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
 .shop-field__hint a {
-  color: #1a7f5a;
+  color: var(--brand);
   font-weight: 700;
 }
 .shop-qr img {
@@ -392,12 +390,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 .shop-qr__hint {
   margin: 0;
   font-size: 11.5px;
-  color: #6b7280;
+  color: var(--muted);
 }
 .shop-pay__open {
   display: inline-block;
   margin-top: 12px;
-  color: #1a7f5a;
+  color: var(--brand);
   font-size: 12.5px;
   font-weight: 700;
   text-decoration: none;
@@ -408,7 +406,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .shop-pay__note {
   margin: 10px 0 0;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -420,17 +418,17 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   gap: 4px;
   padding: 18px;
   text-align: center;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
 }
 .shop-qr--manual a {
-  color: #1a7f5a;
+  color: var(--brand);
   font-weight: 700;
 }
 .shop-pay__wait {
   align-self: center;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
 }
 .shop-pay__token {

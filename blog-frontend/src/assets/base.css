@@ -28,6 +28,9 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08);
   --focus-ring: #2f5d8a;
+  --ok: #2f7a4f;
+  --warn: #9a5b0b;
+  --danger: #b42318;
 
   --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -77,6 +80,9 @@
   --shadow: none;
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
   --focus-ring: #8fb3d6;
+  --ok: #82c09b;
+  --warn: #e0b064;
+  --danger: #f97066;
 
   --header-glass: rgba(18, 18, 18, 0.88);
 

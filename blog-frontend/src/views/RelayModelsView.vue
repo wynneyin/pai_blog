@@ -62,23 +62,7 @@ function formatPrice(value) {
   return String(Number(number.toFixed(2)));
 }
 
-function initial(name) {
-  const text = String(name || "?").trim();
-  return text ? text.slice(0, 1).toUpperCase() : "?";
-}
 
-function vendorStyle(name) {
-  const text = String(name || "");
-  let hash = 0;
-  for (let i = 0; i < text.length; i += 1) {
-    hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
-  }
-  const hue = hash % 360;
-  return {
-    background: `hsl(${hue} 76% 94%)`,
-    color: `hsl(${hue} 58% 36%)`
-  };
-}
 
 function tokenLink() {
   const path = "/relay/console/keys";
@@ -114,9 +98,7 @@ onMounted(() => load());
       <p class="relay-pagehead__sub">
         本站当前已启用 {{ models.length }} 个模型
       </p>
-      <p class="relay-pagehead__note">
-        探索精选 AI 模型，清晰比较价格与能力，为不同场景选择合适的模型。
-      </p>
+      <p class="relay-pagehead__note">价格为每百万 token，全部兼容 OpenAI 接口。</p>
     </header>
 
     <section v-if="loading" class="relay-models" aria-busy="true">
@@ -128,10 +110,10 @@ onMounted(() => load());
       </div>
       <div class="models-main">
         <div class="models-toolbar">
-          <div class="r-skeleton" style="height: 42px; width: 320px; border-radius: 999px"></div>
+          <div class="r-skeleton" style="height: 36px; width: 320px"></div>
         </div>
         <div class="model-grid">
-          <div v-for="n in 6" :key="n" class="r-skeleton" style="height: 248px"></div>
+          <div v-for="n in 6" :key="n" class="r-skeleton" style="height: 56px"></div>
         </div>
       </div>
     </section>
@@ -221,19 +203,22 @@ onMounted(() => load());
         </div>
 
         <div class="model-grid">
+          <div v-if="filtered.length" class="model-grid__head" aria-hidden="true">
+            <span>模型</span>
+            <span>上下文</span>
+            <span>输入 / 1M</span>
+            <span>输出 / 1M</span>
+            <span>标签</span>
+            <span></span>
+          </div>
           <article
             v-for="model in filtered"
             :key="model.name"
             class="model-card"
           >
-            <div class="model-card__head">
-              <span class="model-vendor-mark" :style="vendorStyle(model.vendor)" aria-hidden="true">
-                {{ initial(model.vendor) }}
-              </span>
-              <div class="model-card__title">
-                <h3 class="model-card__name" :title="model.name">{{ model.name }}</h3>
-                <p class="model-card__vendor">{{ model.vendor || "其他" }}</p>
-              </div>
+            <div class="model-card__title">
+              <h3 class="model-card__name" :title="model.name">{{ model.name }}</h3>
+              <p class="model-card__vendor">{{ model.vendor || "其他" }}</p>
             </div>
 
             <p class="model-card__context">上下文 {{ model.context || "—" }}</p>
@@ -251,12 +236,9 @@ onMounted(() => load());
 
             <div class="model-card__tags">
               <span v-for="item in modelTags(model)" :key="item" class="r-tag">{{ item }}</span>
-              <span class="r-tag">OpenAI 兼容</span>
             </div>
 
-            <router-link class="r-btn r-btn--soft" :to="tokenLink()">
-              创建令牌
-            </router-link>
+            <router-link class="r-text-link model-card__cta" :to="tokenLink()">创建令牌 →</router-link>
           </article>
 
           <div v-if="!filtered.length" class="models-empty">

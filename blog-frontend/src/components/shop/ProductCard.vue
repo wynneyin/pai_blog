@@ -1,13 +1,11 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed } from "vue";
 
 const props = defineProps({
   product: { type: Object, required: true }
 });
 
 defineEmits(["buy"]);
-
-const imageBroken = ref(false);
 
 const available = computed(() => {
   const value = props.product.availableStock;
@@ -24,19 +22,11 @@ const stockLabel = computed(() => {
 
 <template>
   <article class="shop-card">
-    <div v-if="product.cover && !imageBroken" class="shop-card__media">
-      <img
-        :src="product.cover"
-        :alt="product.name"
-        loading="lazy"
-        @error="imageBroken = true"
-      />
-    </div>
     <span v-if="product.tag" class="shop-card__badge">{{ product.tag }}</span>
     <h3 class="shop-card__name" :title="product.name">{{ product.name }}</h3>
     <p v-if="product.subtitle" class="shop-card__sub">{{ product.subtitle }}</p>
     <div class="shop-card__price">
-      <strong>{{ product.price }}</strong>
+      <small>¥</small><strong>{{ product.price }}</strong>
       <span v-if="product.origPrice" class="shop-card__orig">¥{{ product.origPrice }}</span>
     </div>
     <p class="shop-card__stock">

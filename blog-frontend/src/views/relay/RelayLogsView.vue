@@ -126,16 +126,16 @@ onMounted(loadUsage);
 
 <style scoped>
 .logs {
-  --primary: var(--r-primary, #1677ff);
-  --text: var(--r-text, #0b1220);
-  --muted: var(--r-muted, #5b6b84);
-  --line: var(--r-line, #e6ecf5);
-  --soft: var(--r-soft, #f7f9fc);
-  --danger: var(--r-danger, #f04438);
+  --primary: var(--r-primary);
+  --text: var(--r-text);
+  --muted: var(--r-muted);
+  --line: var(--r-line);
+  --soft: var(--r-soft);
+  --danger: var(--r-danger);
   color: var(--text);
 }
 
-.logs a {
+:where(.logs) a {
   color: inherit;
 }
 
@@ -168,9 +168,9 @@ onMounted(loadUsage);
   flex-direction: column;
   gap: 4px;
   padding: 14px 18px;
-  border: 1px solid #ebedf0;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
   box-shadow: none;
 }
 
@@ -187,14 +187,14 @@ onMounted(loadUsage);
 }
 
 .skeleton {
-  color: #c3cedf;
+  color: var(--muted-2);
 }
 
 .card {
   padding: 20px;
-  border: 1px solid #ebedf0;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
   box-shadow: none;
 }
 
@@ -221,10 +221,10 @@ onMounted(loadUsage);
 .alert {
   margin: 0;
   padding: 11px 14px;
-  border: 1px solid #ffd4d0;
-  border-radius: 10px;
-  background: #fff4f2;
-  color: #c8362c;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--danger);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -233,7 +233,7 @@ onMounted(loadUsage);
   padding: 48px 16px;
   border-radius: 0;
   background: transparent;
-  color: #98a2b3;
+  color: var(--muted-2);
   font-size: 13px;
   text-align: center;
 }
@@ -252,8 +252,8 @@ table {
 
 th {
   padding: 10px 16px;
-  background: #fafafa;
-  border-bottom: 1px solid #eff0f2;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
@@ -271,7 +271,7 @@ th:last-child {
 
 td {
   padding: 13px 16px;
-  border-bottom: 1px solid #f2f2f2;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -281,7 +281,7 @@ tbody tr:last-child td {
 }
 
 tbody tr:hover {
-  background: #fafcff;
+  background: var(--bg);
 }
 
 td.model {
